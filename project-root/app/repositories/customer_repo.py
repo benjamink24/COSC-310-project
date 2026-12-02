@@ -66,7 +66,29 @@ class customerRepo(AbstractRepository):
                         self.save_all(customers)
                         return c
                 return None
-     
+
+
+    def add_order(self, order_dict: dict) -> dict:
+        customers= self.get_all_customers()
+        for c in customers:
+            if "cId" in c and str(order_dict.get("cId")) == str(c.get("cId")):
+                if "orderHistory" not in c or c["orderHistory"] is None:
+                    c["orderHistory"] = []
+                c["orderHistory"].append(order_dict)
+                self.save_all(customers)
+                return c
+        return None
+
+
+    def get_orders_by_cId(self, cId: int) -> list[dict]:
+            customer = self.get_customers_by_id(cId)
+            if not customer:
+                return None
+            orders= customer.get("orderHistory", [])
+            return orders
+                
+    
+    
     def add(self, item_dict: dict) -> dict:
         return self.add_customer(item_dict)
         

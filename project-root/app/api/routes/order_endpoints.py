@@ -1,0 +1,49 @@
+from fastapi import APIRouter, Depends, Header, HTTPException, Response
+from app.services.order_service import orderService
+from app.schemas.order import *
+from app.schemas.customer import error_response_model
+from app.api.dependencies import require_customer_authentication
+from app.api.dependencies import require_restaurant_owner
+
+router: APIRouter = APIRouter(prefix="/order", tags=["order"])
+order: orderService
+
+@router.put("/",
+             response_model=cancel_order_model,
+             summary="Cancels an order that is still applicable to cancel",
+             description="Turns the customer's cart into an order saved in their history, charged at the current menu prices, and then empties the cart",
+             responses={
+                        404: {"model": error_response_model, "description": "Customer not found"},
+                        409: {"model": error_response_model, "description": "An item is no longer available"}},
+             status_code=201)
+def cancel_order(request: cancel_order_model, session: dict = Depends(require_customer_authentication)):
+        return order.cancel_order(request, session)
+
+
+@router.put("/",
+             response_model=update_order_model,
+             summary="Cancels an order that is still applicable to cancel",
+             description="Turns the customer's cart into an order saved in their history, charged at the current menu prices, and then empties the cart",
+             responses={
+                        404: {"model": error_response_model, "description": "Customer not found"},
+                        409: {"model": error_response_model, "description": "An item is no longer available"}},
+             status_code=201)
+def update_order(request: update_order_model, session: dict = Depends(require_restaurant_owner)):
+        return order.update_order(request, session)
+
+
+@router.get("/active/restaurant/me",
+            response_model = list[order_model],
+            summary="Lists a list of active restaurant orders",
+            description="Returns every order the restaurant has active",
+            responses={404: {"model": error_response_model, "description": "restaurant not found"}})
+def active_restaurant_orders(session: dict = Depends(require_restaurant_owner)):
+        return none
+
+@router.get("/active/customer/me",
+            response_model = list[order_model],
+            summary="Lists a list of active customer orders",
+            description="Returns every order the cusotmer has active",
+            responses={404: {"model": error_response_model, "description": "Customer not found"}})
+def active_customer_orders(session: dict = Depends(require_customer_authentication)):
+    return
