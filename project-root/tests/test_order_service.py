@@ -180,3 +180,22 @@ def test_status_update_rejects_a_different_restaurant(service, repos):
 
     assert error.value.status_code == 403
     assert repos.orders.get_order_by_id(saved["orderId"])["status"] == "placed"
+
+def test_cancel_order_status_check(service, repos):
+    saved = repos.orders.add_order(placed_order())
+    updated = service.update_order(
+            {
+                "orderId": saved["orderId"],
+                "restaurantId": 1,
+                "status": "in progress",
+                "active": True,
+                "timestamp": saved["timestamp"],
+            },
+            {"restaurantId": 1},
+        )
+   
+
+    with pytest.raises(HTTPException) as error:
+        service.cancel_order(updated, {"cId": 1})
+    assert error.value.status_code == 400
+    assert repos.orders.get_order_by_id(updated["orderId"])["status"] == "in progress"

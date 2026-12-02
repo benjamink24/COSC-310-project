@@ -49,7 +49,8 @@ class orderService:
                 raise HTTPException(status_code=404, detail="customer not found")
     
             order = self.order_repo.get_order_by_id(request["orderId"])
-    
+            if order["status"] != "placed":
+                raise HTTPException(status_code=400, detail="Order cannot be canceled at this stage")
             order["status"] = "canceled"
             order["active"] = False
             self.add_to_history(order)
