@@ -164,3 +164,40 @@ AI Tool: Gemini
 Purpose: AI generated tasks for the github tasks
 Validation: Will be peer reviewed for any mistakes
 PR: none
+
+Entry 27
+Student: ben kelly
+Artifact: github tasks
+Label: AI-GENERATED
+AI Tool: chat gpt
+Purpose: to flush out pre defined user stories and provide more information. this was also used to format into markdown
+Validation: group mates have agreed to reveiw m3 requirments and vet there individual user stories.
+PR: none
+
+Entry 28
+Student: ben kelly
+Artifact: order services/repo
+Label: AI-revised
+AI Tool: cursor agent
+Purpose: to vet for any bugs or systax errors in code before creating front end code. any errors poiunted out or lack of functionallity were corrected
+by hand.
+Validation: code was rewritten to fix syntax and logic errors will be reveiwed externally upon pr
+PR: 
+
+Entry 29
+Student: ben kelly
+Artifact: frontend, order.js, main.js 
+Label: AI-generated
+AI Tool: cursor agent
+Purpose: to create the front end for predefined endpoint and service logics.
+Validation: group mates have agreed to reveiw m3 requirments and vet there individual user stories.
+PR: none
+
+Entry 29
+Student: ben kelly
+Artifact: test checkouy flow/ service, test_order_service
+Label: AI-generated
+AI Tool: cursor agent
+Purpose: to create concreate validation for order service logic. and to fix already defined test due to architetural changes relating to history route->repo
+Validation: validation upon pr
+PR: none

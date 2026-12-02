@@ -17,7 +17,7 @@ order: orderService = orderService()
                         409: {"model": error_response_model, "description": "An item is no longer available"}},
              status_code=201)
 def cancel_order(request: cancel_order_model, session: dict = Depends(require_customer_authentication)):
-        return order.cancel_order(request, session)
+        return order.cancel_order(request.model_dump(), session)
 
 
 @router.put("/update",
@@ -29,7 +29,7 @@ def cancel_order(request: cancel_order_model, session: dict = Depends(require_cu
                         409: {"model": error_response_model, "description": "An item is no longer available"}},
              status_code=201)
 def update_order(request: update_order_model, session: dict = Depends(require_restaurant_owner)):
-        return order.update_order(request, session)
+        return order.update_order(request.model_dump(), session)
 
 
 @router.get("/active/restaurant/me",

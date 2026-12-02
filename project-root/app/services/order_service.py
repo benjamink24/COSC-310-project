@@ -19,14 +19,14 @@ class orderService:
     
     
     def update_order(self, request: dict, session: dict):
-        rid = session.get("restaurantId")
-        if rid != request.get("restaurantId"):
+        rid = session["restaurantId"]
+        if rid != request["restaurantId"]:
             raise HTTPException(status_code=403, detail="You do not have permission to update this order")
 
-        if not self.res_repo.get_restaurants_by_id(request.get("restaurantId")):
+        if not self.res_repo.get_restaurants_by_id(request["restaurantId"]):
             raise HTTPException(status_code=404, detail="Restaurant not found")
 
-        order = self.order_repo.get_order_by_id(request.get("orderId"))
+        order = self.order_repo.get_order_by_id(request["orderId"])
 
         order["status"] = request["status"]
         if request["status"] == "completed":
@@ -36,19 +36,19 @@ class orderService:
             if completed_order is None:
                 raise HTTPException(status_code=404, detail="order not found")
             return completed_order
-        updated_order = self.order_repo.update(request.get("orderId"), order)
+        updated_order = self.order_repo.update(request["orderId"], order)
         return updated_order
 
 
     def cancel_order(self, request: dict, session: dict):
-            cId = session.get("cId")
-            if cId != request.get("cId"):
+            cId = session["cId"]
+            if cId != request["cId"]:
                 raise HTTPException(status_code=403, detail="You do not have permission to update this order")
     
-            if not self.customer_repo.get_customers_by_id(request.get("cId")):
+            if not self.customer_repo.get_customers_by_id(request["cId"]):
                 raise HTTPException(status_code=404, detail="customer not found")
     
-            order = self.order_repo.get_order_by_id(request.get("orderId"))
+            order = self.order_repo.get_order_by_id(request["orderId"])
     
             order["status"] = "canceled"
             order["active"] = False
