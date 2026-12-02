@@ -64,6 +64,7 @@ class checkoutService:
             "total": round(sum(i["Price"] * i["quantity"] for i in items), 2),
             "paymentMethod": paymentMethod,
             "status": "placed",
+            "active": True,
             "timestamp": datetime.now().isoformat(),
         }
 

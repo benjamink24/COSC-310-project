@@ -77,12 +77,12 @@ class orderRepo(AbstractRepository):
                 return o
         return None
 
-    def delete(self, identifier) -> bool:
+    def delete(self, order: dict) -> dict:
         orders = self.get_all_orders()
         for o in orders:
-            if str(o.get("orderId")) == str(identifier):
+            if str(o.get("orderId")) == str(order["orderId"]):
                 orders.remove(o)
                 self.save_all({"orders": orders})
-                return True
-        return False
+                return o
+        return None
         ## CREATE CODE FOR DELETEORDER

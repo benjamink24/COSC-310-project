@@ -32,7 +32,10 @@ class orderService:
         if request["status"] == "completed":
             order["active"] = False
             self.add_to_history(order)
-            self.order_repo.delete(order["orderId"])
+            completed_order =self.order_repo.delete(order)
+            if completed_order is None:
+                raise HTTPException(status_code=404, detail="order not found")
+            return completed_order
         updated_order = self.order_repo.update(request.get("orderId"), order)
         return updated_order
 
@@ -50,18 +53,21 @@ class orderService:
             order["status"] = "canceled"
             order["active"] = False
             self.add_to_history(order)
-            return self.order_repo.delete(order["orderId"])
+            canceled_order =self.order_repo.delete(order)
+            if canceled_order is None:
+                raise HTTPException(status_code=404, detail="order not found")
+            return canceled_order
 
     def view_orders_restaurants(self, session: dict):
         restaurantId=session["restaurantId"]
         orders = self.order_repo.get_orders_by_rid(restaurantId)
-        active_orders = [o for o in orders if orders.get("active") is True]
+        active_orders = [o for o in orders if o.get("active") is True]
         return active_orders
 
     def view_orders_customers(self, session: dict):
         cId = session["cId"]
         orders = self.order_repo.get_orders_by_cid(cId)
-        active_orders = [o for o in orders if orders.get("active") is True]
+        active_orders = [o for o in orders if o.get("active") is True]
         return active_orders
 
     def add_to_history(self, order: dict):
