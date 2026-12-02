@@ -28,11 +28,11 @@ class orderService:
 
         order = self.order_repo.get_order_by_id(request.get("orderId"))
 
-        order["Status"] = request["Status"]
-        if request["Status"] == "completed":
+        order["status"] = request["status"]
+        if request["status"] == "completed":
             order["active"] = False
             self.add_to_history(order)
-            self.order_repo.delete(request.get("orderId"))
+            self.order_repo.delete(order["orderId"])
         updated_order = self.order_repo.update(request.get("orderId"), order)
         return updated_order
 
@@ -47,12 +47,22 @@ class orderService:
     
             order = self.order_repo.get_order_by_id(request.get("orderId"))
     
-            order["Status"] = "canceled"
+            order["status"] = "canceled"
             order["active"] = False
             self.add_to_history(order)
-            return self.order_repo.delete(cId)
+            return self.order_repo.delete(order["orderId"])
 
-    def view_orders():
-        
+    def view_orders_restaurants(self, session: dict):
+        restaurantId=session["restaurantId"]
+        orders = self.order_repo.get_orders_by_rid(restaurantId)
+        active_orders = [o for o in orders if orders.get("active") is True]
+        return active_orders
+
+    def view_orders_customers(self, session: dict):
+        cId = session["cId"]
+        orders = self.order_repo.get_orders_by_cid(cId)
+        active_orders = [o for o in orders if orders.get("active") is True]
+        return active_orders
+
     def add_to_history(self, order: dict):
         return self.customer_repo.add_order(order)

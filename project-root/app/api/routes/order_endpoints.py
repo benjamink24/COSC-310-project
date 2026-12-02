@@ -6,9 +6,9 @@ from app.api.dependencies import require_customer_authentication
 from app.api.dependencies import require_restaurant_owner
 
 router: APIRouter = APIRouter(prefix="/order", tags=["order"])
-order: orderService
+order: orderService = orderService()
 
-@router.put("/",
+@router.put("/cancel",
              response_model=cancel_order_model,
              summary="Cancels an order that is still applicable to cancel",
              description="Turns the customer's cart into an order saved in their history, charged at the current menu prices, and then empties the cart",
@@ -20,10 +20,10 @@ def cancel_order(request: cancel_order_model, session: dict = Depends(require_cu
         return order.cancel_order(request, session)
 
 
-@router.put("/",
+@router.put("/update",
              response_model=update_order_model,
-             summary="Cancels an order that is still applicable to cancel",
-             description="Turns the customer's cart into an order saved in their history, charged at the current menu prices, and then empties the cart",
+             summary="Updates an existing order",
+             description="Modifies the details of an existing order",
              responses={
                         404: {"model": error_response_model, "description": "Customer not found"},
                         409: {"model": error_response_model, "description": "An item is no longer available"}},
@@ -38,7 +38,7 @@ def update_order(request: update_order_model, session: dict = Depends(require_re
             description="Returns every order the restaurant has active",
             responses={404: {"model": error_response_model, "description": "restaurant not found"}})
 def active_restaurant_orders(session: dict = Depends(require_restaurant_owner)):
-        return none
+        return order.view_orders_restaurants(session)
 
 @router.get("/active/customer/me",
             response_model = list[order_model],
@@ -46,4 +46,4 @@ def active_restaurant_orders(session: dict = Depends(require_restaurant_owner)):
             description="Returns every order the cusotmer has active",
             responses={404: {"model": error_response_model, "description": "Customer not found"}})
 def active_customer_orders(session: dict = Depends(require_customer_authentication)):
-    return
+    return order.view_orders_customers(session)

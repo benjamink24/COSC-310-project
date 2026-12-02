@@ -2,7 +2,7 @@ from pydantic import BaseModel, Field
 from app.schemas.cart import cart_line_model
 
 class order_model(BaseModel):
-    """entry of history.json"""
+    """entry of order.json"""
     orderId: int
     cId: int
     restaurantId: int

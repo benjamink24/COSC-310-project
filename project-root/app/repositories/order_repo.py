@@ -50,6 +50,10 @@ class orderRepo(AbstractRepository):
         """Every order placed by customer cId, oldest first. [] if none."""
         return [o for o in self.get_all_orders() if str(o.get("cId")) == str(cId)]
 
+    def get_orders_by_rid(self, restaurantId: int) -> list:
+            """Every order placed for a restaurant, oldest first. [] if none."""
+            return [o for o in self.get_all_orders() if str(o.get("restaurantId")) == str(restaurantId)]
+
     def get_order_by_id(self, orderId) -> dict | None:
         for o in self.get_all_orders():
             if str(o.get("orderId")) == str(orderId):
@@ -74,4 +78,11 @@ class orderRepo(AbstractRepository):
         return None
 
     def delete(self, identifier) -> bool:
+        orders = self.get_all_orders()
+        for o in orders:
+            if str(o.get("orderId")) == str(identifier):
+                orders.remove(o)
+                self.save_all({"orders": orders})
+                return True
+        return False
         ## CREATE CODE FOR DELETEORDER
