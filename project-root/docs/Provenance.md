@@ -164,3 +164,12 @@ AI Tool: Gemini
 Purpose: AI generated tasks for the github tasks
 Validation: Will be peer reviewed for any mistakes
 PR: none
+
+Entry 27
+Student: Kai Maleniza
+Artifact: m3-sprint md
+Label: AI-ASSISTED
+AI Tool: Gemini
+Purpose: Assisted help with our M2 sprint md
+Validation: Will be peer reviewed for any mistakes
+PR: 187
