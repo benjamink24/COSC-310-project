@@ -7,6 +7,34 @@
 
 Python 3.10+
 
+### Docker Setup
+
+Install Docker Desktop with Docker Compose. From the repository root (the folder containing `docker-compose.yml`), build the frontend and backend images and run the test suite:
+
+```bash
+docker compose config
+docker compose build backend frontend
+docker compose run --rm tests
+```
+
+Start the application:
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+Open the frontend at http://127.0.0.1:5500. The backend health endpoint is http://127.0.0.1:8000/health, and API documentation is at http://127.0.0.1:8000/docs.
+
+View logs and stop the containers with:
+
+```bash
+docker compose logs -f backend frontend
+docker compose down
+```
+
+The backend JSON data is mounted from `project-root/data/` and persists when containers stop or are rebuilt. Avoid `docker compose down -v` unless you intend to remove Docker-managed volumes.
+
 ### Setup Instructions
 
 Clone the repository:
