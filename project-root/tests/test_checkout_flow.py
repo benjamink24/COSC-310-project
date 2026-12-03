@@ -81,10 +81,11 @@ def data_files(tmp_path, monkeypatch):
     repository at them"""
     files = {
         name: tmp_path / f"{name}.json"
-        for name in ("cart", "history", "customers", "restaurants")
+        for name in ("cart", "history", "customers", "restaurants", "orders")
     }
     files["cart"].write_text("[]")
     files["history"].write_text("[]")
+    files["orders"].write_text(json.dumps({"orders": []}))
     files["customers"].write_text(json.dumps(CUSTOMER_SEED))
     files["restaurants"].write_text(json.dumps(RESTAURANT_SEED))
 
@@ -96,6 +97,7 @@ def data_files(tmp_path, monkeypatch):
         (cart_service.customer_repo, "customers"),
         (checkout_service.cart_repo, "cart"),
         (checkout_service.history_repo, "history"),
+        (checkout_service.order_repo, "orders"),
         (checkout_service.customer_repo, "customers"),
         (checkout_service.res_repo, "restaurants"),
         (customer_endpoints.customer.repo, "customers"),
@@ -128,7 +130,7 @@ def edit_restaurants(path, change): # helper to edit the restaurants.json file i
     change(restaurants)
     path.write_text(json.dumps(restaurants))
 
-def test_full_flow_cart_to_checkout_to_history():
+def test_full_flow_cart_to_checkout_to_history(data_files):
     add_to_cart(client, Name="Grilled Salmon", quantity=2)
     add_to_cart(client, Name="Beef Tenderloin", quantity=1)
     assert client.get("/cart/me", headers=login(1)).json()["total"] == 106.0
@@ -144,18 +146,21 @@ def test_full_flow_cart_to_checkout_to_history():
     assert client.get("/cart/me", headers=login(1)).status_code == 404   # cart was cleared
     history = client.get("/checkout/history/me", headers=login(1))
     assert history.status_code == 200
-    assert history.json() == [order]
+    assert history.json() == []
+    assert order["active"] is True
+    assert read(data_files["orders"])["orders"] == [order]
 
-def test_second_order_gets_the_next_id():
-    #   historyRepo.add_order sets orderId = last orderId + 1 Both orders then
-    #   appear oldest first in GET /checkout/history/me
+def test_second_order_gets_the_next_id(data_files):
+    # orderRepo.add_order sets orderId = last orderId + 1. Both orders stay in
+    # the orders file. Checkout does not copy them into order history.
     add_to_cart(client)
     first = checkout(client).json()
     add_to_cart(client, Name="Beef Tenderloin", quantity=1)
     second = checkout(client).json()
 
     assert (first["orderId"], second["orderId"]) == (1, 2)
-    assert len(client.get("/checkout/history/me", headers=login(1)).json()) == 2
+    assert client.get("/checkout/history/me", headers=login(1)).json() == []
+    assert [order["orderId"] for order in read(data_files["orders"])["orders"]] == [1, 2]
 
 def test_can_order_from_another_restaurant_after_checkout():
     add_to_cart(client, restaurantId=1)
@@ -164,7 +169,7 @@ def test_can_order_from_another_restaurant_after_checkout():
     assert response.status_code == 201
     assert response.json()["restaurantId"] == 2
 
-def test_customers_have_separate_carts_and_histories():
+def test_customers_have_separate_carts_and_histories(data_files):
     # Sams cart must still be there after Jane checks out
     add_to_cart(client, cId=1, Name="Grilled Salmon", quantity=1)
     add_to_cart(client, cId=3, restaurantId=2, Name="French Toast", quantity=2)
@@ -174,9 +179,14 @@ def test_customers_have_separate_carts_and_histories():
     assert client.get("/checkout/history/me", headers=login(3)).json() == []
 
     checkout(client, cId=3)
-    assert client.get("/checkout/history/me", headers=login(1)).json()[0]["total"] == 32.0
-    assert client.get("/checkout/history/me", headers=login(3)).json()[0]["total"] == 32.0
-    assert client.get("/checkout/history/me", headers=login(3)).json()[0]["restaurantId"] == 2
+    assert client.get("/checkout/history/me", headers=login(1)).json() == []
+    assert client.get("/checkout/history/me", headers=login(3)).json() == []
+    orders = read(data_files["orders"])["orders"]
+    jane = [order for order in orders if order["cId"] == 1]
+    sam = [order for order in orders if order["cId"] == 3]
+    assert jane[0]["total"] == 32.0
+    assert sam[0]["total"] == 32.0
+    assert sam[0]["restaurantId"] == 2
 
 # ---------- refused checkouts must change nothing ----------
 def test_checkout_with_no_cart_returns_400_and_writes_nothing(data_files):

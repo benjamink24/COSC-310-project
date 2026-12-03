@@ -5,6 +5,7 @@ from app.api.routes.cart_endpoints import router as cart_router
 from app.api.routes.checkout_endpoints import router as checkout_router
 from app.api.routes.restaurant_owner_endpoints import router as restaurant_owner_router
 from app.api.routes.delivery_endpoints import router as delivery_router
+from app.api.routes.order_endpoints import router as order_router
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
@@ -29,6 +30,8 @@ app.include_router(cart_router)
 app.include_router(checkout_router)
 app.include_router(restaurant_owner_router)
 app.include_router(delivery_router)
+app.include_router(order_router)
+
 
 
 @app.get("/health")

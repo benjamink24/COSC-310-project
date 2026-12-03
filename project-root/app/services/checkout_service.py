@@ -1,16 +1,16 @@
 from datetime import datetime
-
-
 from app.repositories.cart_repo import cartRepo
 from app.repositories.customer_repo import customerRepo
 from app.repositories.history_repo import histRepo
 from app.repositories.restaurant_repo import resRepo
+from app.repositories.order_repo import orderRepo
 from fastapi import HTTPException
 
 class checkoutService:
-    def __init__(self, cart_repo=None, history_repo=None, customer_repo=None, res_repo=None):
+    def __init__(self, cart_repo=None, history_repo=None, customer_repo=None, res_repo=None, order_repo=None):
         self.cart_repo = cart_repo if cart_repo is not None else cartRepo()
         self.history_repo = history_repo if history_repo is not None else histRepo()
+        self.order_repo = order_repo if order_repo is not None else orderRepo()
         self.customer_repo = customer_repo if customer_repo is not None else customerRepo()
         self.res_repo = res_repo if res_repo is not None else resRepo()
 
@@ -64,11 +64,12 @@ class checkoutService:
             "total": round(sum(i["Price"] * i["quantity"] for i in items), 2),
             "paymentMethod": paymentMethod,
             "status": "placed",
+            "active": True,
             "timestamp": datetime.now().isoformat(),
         }
 
         # ORDER MATTERS: save the order first, clear the cart second
-        saved = self.history_repo.add_order(order)
+        saved = self.order_repo.add_order(order)
         if not saved:
             raise HTTPException(status_code=500,detail ="failed to persist order")
 
@@ -77,4 +78,4 @@ class checkoutService:
 
     def get_order_history(self, cId: int) -> list:
         self._required_active_customer(cId)
-        return self.history_repo.get_orders_by_cid(cId)
+        return self.customer_repo.get_orders_by_cId(cId)

@@ -30,5 +30,6 @@ class order_model(BaseModel):
     total: float = Field(ge=0, allow_inf_nan=False)
     paymentMethod: str
     status: str = "placed"
+    active: bool = True
     timestamp: str
  
