@@ -61,12 +61,20 @@ class orderService:
 
     def view_orders_restaurants(self, session: dict):
         restaurantId=session["restaurantId"]
+        
+        if not self.res_repo.get_restaurants_by_id(restaurantId):
+            raise HTTPException(status_code=404, detail="Restaurant not found")
+       
         orders = self.order_repo.get_orders_by_rid(restaurantId)
         active_orders = [o for o in orders if o.get("active") is True]
         return active_orders
 
     def view_orders_customers(self, session: dict):
         cId = session["cId"]
+        
+        if not self.customer_repo.get_customers_by_id(cId):
+            raise HTTPException(status_code=404, detail="customer not found")
+        
         orders = self.order_repo.get_orders_by_cid(cId)
         active_orders = [o for o in orders if o.get("active") is True]
         return active_orders
