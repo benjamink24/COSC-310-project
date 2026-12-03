@@ -1,0 +1,83 @@
+#view active orders cancel avalible orders update state after a certain ampiunt of time to become preping once preping orders cannot be canceled. once an orer is canceld or completed it will be added to histtory json 
+#once fully implemented the order will call update reports when the order is uncancelable and that data will be used.
+# tn only up do preapering will be implemented
+#
+
+from datetime import datetime
+from app.repositories.customer_repo import customerRepo
+from app.repositories.history_repo import histRepo
+from app.repositories.restaurant_repo import resRepo
+from app.repositories.order_repo import orderRepo
+from fastapi import HTTPException
+
+class orderService:
+    def __init__(self, history_repo=None, customer_repo=None, res_repo=None, order_repo=None):
+        self.history_repo = history_repo if history_repo is not None else histRepo()
+        self.order_repo = order_repo if order_repo is not None else orderRepo()
+        self.customer_repo = customer_repo if customer_repo is not None else customerRepo()
+        self.res_repo = res_repo if res_repo is not None else resRepo()
+    
+    
+    def update_order(self, request: dict, session: dict):
+        rid = session["restaurantId"]
+        if rid != request["restaurantId"]:
+            raise HTTPException(status_code=403, detail="You do not have permission to update this order")
+
+        if not self.res_repo.get_restaurants_by_id(request["restaurantId"]):
+            raise HTTPException(status_code=404, detail="Restaurant not found")
+
+        order = self.order_repo.get_order_by_id(request["orderId"])
+
+        order["status"] = request["status"]
+        if request["status"] == "completed":
+            order["active"] = False
+            self.add_to_history(order)
+            completed_order =self.order_repo.delete(order)
+            if completed_order is None:
+                raise HTTPException(status_code=404, detail="order not found")
+            return completed_order
+        updated_order = self.order_repo.update(request["orderId"], order)
+        return updated_order
+
+
+    def cancel_order(self, request: dict, session: dict):
+            cId = session["cId"]
+            if cId != request["cId"]:
+                raise HTTPException(status_code=403, detail="You do not have permission to update this order")
+    
+            if not self.customer_repo.get_customers_by_id(request["cId"]):
+                raise HTTPException(status_code=404, detail="customer not found")
+    
+            order = self.order_repo.get_order_by_id(request["orderId"])
+            if order["status"] != "placed":
+                raise HTTPException(status_code=400, detail="Order cannot be canceled at this stage")
+            order["status"] = "canceled"
+            order["active"] = False
+            self.add_to_history(order)
+            canceled_order =self.order_repo.delete(order)
+            if canceled_order is None:
+                raise HTTPException(status_code=404, detail="order not found")
+            return canceled_order
+
+    def view_orders_restaurants(self, session: dict):
+        restaurantId=session["restaurantId"]
+        
+        if not self.res_repo.get_restaurants_by_id(restaurantId):
+            raise HTTPException(status_code=404, detail="Restaurant not found")
+       
+        orders = self.order_repo.get_orders_by_rid(restaurantId)
+        active_orders = [o for o in orders if o.get("active") is True]
+        return active_orders
+
+    def view_orders_customers(self, session: dict):
+        cId = session["cId"]
+        
+        if not self.customer_repo.get_customers_by_id(cId):
+            raise HTTPException(status_code=404, detail="customer not found")
+        
+        orders = self.order_repo.get_orders_by_cid(cId)
+        active_orders = [o for o in orders if o.get("active") is True]
+        return active_orders
+
+    def add_to_history(self, order: dict):
+        return self.customer_repo.add_order(order)
