@@ -7,14 +7,14 @@ Target Release Tag: m3-release
 Sprint backlog & Task breakdown:
 
 Deliveries
-Owner: Kai & Maksym
+Owner: Kai & Maksym 50% (25% each)
 - Implement delivery creation, driver assignment, retrieval, status progression, and completion endpoints/services
 - Guard invalid trasnsitions, and duplicate active deliveries; keep order and delivery states in sync without partial writes
 - Enforce authorization roles for order/delivery management operations
 - add tests
 
 Reporting & Order Lifecycle
-Owner: Ben
+Owner: Ben 25%
 - Implement order retrieval, order history, state machine transitions, and cancelation rules
 - Build read-only reports over persisted orders: revenue by restaurant (delivered orders only), most-ordered menu items, and order counts by status
 - Handle empty datasets and document tie-breaking rules
@@ -22,7 +22,7 @@ Owner: Ben
 - add tests
 
 Docker 
-Owner: Manhar
+Owner: Manhar 25%
 - Write frontend and backend Dockerfile
 - refactor duplicated logic, tighten coupling, and clean up dead code
 - add/rewrite tests if needed
