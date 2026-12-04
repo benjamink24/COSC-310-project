@@ -6,8 +6,8 @@ class create_delivery_model(BaseModel):
 
 class assign_driver_model(BaseModel):
     """Body of PUT /deliveries/{delivery_id}/driver"""
-    driverName: str = Field(min_length=1, max_length=100)
-
+    dId: int = Field(ge=1)
+    
 class delivery_driver_response_model(BaseModel):
     """Body of GET /deliveries/{delivery_id}/driver"""
     deliveryId: int
@@ -22,7 +22,8 @@ class delivery_model(BaseModel):
     orderId: int
     restaurantId: int
     cId: int
-    driverName: str | None = None
+    dId: int | None = None          # the real link to the driver
+    driverName: str | None = None   # display copy only, never used to look a driver up
     status: str
     createdAt: str
     updatedAt: str

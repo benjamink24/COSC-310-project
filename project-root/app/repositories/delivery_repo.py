@@ -31,6 +31,14 @@ class deliveryRepo:
     def get_deliveries_by_order_id(self, orderId) -> list[dict]:
         return [d for d in self.get_all_deliveries() if str(d.get("orderId")) == str(orderId)]
 
+    def get_deliveries_by_restaurant_id(self, restaurantId) -> list[dict]:
+        """Every delivery created for a restaurant's orders. [] if none."""
+        return [d for d in self.get_all_deliveries() if str(d.get("restaurantId")) == str(restaurantId)]
+
+    def get_deliveries_by_customer_id(self, cId) -> list[dict]:
+        """Every delivery for a customer's orders. [] if none."""
+        return [d for d in self.get_all_deliveries() if str(d.get("cId")) == str(cId)]
+
     def add_delivery(self, delivery_dict: dict) -> dict:
         deliveries = self.get_all_deliveries()
         ids = []

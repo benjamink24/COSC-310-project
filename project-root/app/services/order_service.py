@@ -10,6 +10,11 @@ from app.repositories.restaurant_repo import resRepo
 from app.repositories.order_repo import orderRepo
 from fastapi import HTTPException
 
+PREPARING = "preparing"
+READY_FOR_DELIVERY = "ready for delivery"
+READY_FOR_PICKUP = "ready for pickup"
+
+
 class orderService:
     def __init__(self, history_repo=None, customer_repo=None, res_repo=None, order_repo=None):
         self.history_repo = history_repo if history_repo is not None else histRepo()
@@ -39,6 +44,45 @@ class orderService:
         updated_order = self.order_repo.update(request["orderId"], order)
         return updated_order
 
+    def mark_ready_for_pickup(self, order_id: int, session: dict):
+        """Restaurant says the food is ready for the customer to collect."""
+        return self._advance_order(order_id, session, READY_FOR_PICKUP)
+
+    def mark_ready_for_delivery(self, order_id: int, session: dict):
+        """Restaurant says the food is ready for a driver. A delivery can be created after this."""
+        return self._advance_order(order_id, session, READY_FOR_DELIVERY)
+
+    def _advance_order(self, order_id: int, session: dict, new_status: str):
+        order = self.order_repo.get_order_by_id(order_id)
+        if order is None:
+            raise HTTPException(status_code=404, detail="order not found")
+        if str(order.get("restaurantId")) != str(session["restaurantId"]):
+            raise HTTPException(status_code=403, detail="You do not have permission to update this order")
+        if order.get("active") is False or order.get("status") != PREPARING:
+            raise HTTPException(
+                status_code=409,
+                detail=f"Order is '{order.get('status')}'; it can only be marked '{new_status}' while it is '{PREPARING}'",
+            )
+        return self.order_repo.update(order_id, {"status": new_status})
+
+    def cancel_order(self, request: dict, session: dict):
+            cId = session["cId"]
+            if cId != request["cId"]:
+                raise HTTPException(status_code=403, detail="You do not have permission to update this order")
+    
+            if not self.customer_repo.get_customers_by_id(request["cId"]):
+                raise HTTPException(status_code=404, detail="customer not found")
+    
+            order = self.order_repo.get_order_by_id(request["orderId"])
+            if order["status"] != "placed":
+                raise HTTPException(status_code=400, detail="Order cannot be canceled at this stage")
+            order["status"] = "canceled"
+            order["active"] = False
+            self.add_to_history(order)
+            canceled_order =self.order_repo.delete(order)
+            if canceled_order is None:
+                raise HTTPException(status_code=404, detail="order not found")
+            return canceled_order
 
     def cancel_order(self, request: dict, session: dict):
             cId = session["cId"]
