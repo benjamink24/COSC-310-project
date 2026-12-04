@@ -156,3 +156,44 @@ def test_get_driver_rejects_unknown_token():
 def test_get_driver_for_another_customer_returns_403():
     response = client.get("/deliveries/103/driver", headers=login(1))
     assert response.status_code == 403
+
+# ---------- GET /deliveries/{delivery_id}/status ----------
+def test_get_delivery_status_active():
+    response = client.get("/deliveries/101/status", headers=login(1))
+    assert response.status_code == 200
+    body = response.json()
+    assert body["deliveryId"] == 101
+    assert body["orderId"] == 501
+    assert body["status"] == "out_for_delivery"
+    assert body["category"] == "active"
+
+
+def test_get_delivery_status_delivered_and_cancelled(data_files):
+    records = json.loads(data_files["deliveries"].read_text())
+    records[0]["status"] = "delivered"
+    records[0]["completedAt"] = "2026-12-03T18:30:00Z"
+    records[1]["status"] = "cancelled"
+    data_files["deliveries"].write_text(json.dumps(records))
+
+    delivered_res = client.get("/deliveries/101/status", headers=login(1))
+    assert delivered_res.status_code == 200
+    assert delivered_res.json()["category"] == "delivered"
+    assert delivered_res.json()["completedAt"] == "2026-12-03T18:30:00Z"
+
+    cancelled_res = client.get("/deliveries/102/status", headers=login(1))
+    assert cancelled_res.status_code == 200
+    assert cancelled_res.json()["category"] == "cancelled"
+
+
+def test_get_delivery_status_for_another_customer_returns_403():
+    response = client.get("/deliveries/103/status", headers=login(1))
+    assert response.status_code == 403
+
+
+def test_get_delivery_status_missing_returns_404():
+    response = client.get("/deliveries/999/status", headers=login(1))
+    assert response.status_code == 404
+
+
+def test_get_delivery_status_requires_login():
+    assert client.get("/deliveries/101/status").status_code == 401

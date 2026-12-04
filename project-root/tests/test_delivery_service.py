@@ -93,3 +93,41 @@ def test_get_driver_info_for_another_customer_raises_forbidden(service):
 def test_get_driver_info_for_missing_delivery_raises_not_found(service):
     with pytest.raises(DeliveryNotFoundError):
         service.get_driver_info(delivery_id=999, customer_id=1)
+
+def test_get_delivery_status_active_category(service):
+    result = service.get_delivery_status(delivery_id=101, customer_id=1)
+    assert result["status"] == "out_for_delivery"
+    assert result["category"] == "active"
+    assert result["completedAt"] is None
+
+
+def test_get_delivery_status_delivered_category(service, repos):
+    repos.delivery.update_delivery(
+        101,
+        {
+            "status": "delivered",
+            "updatedAt": "2026-12-03T18:00:00Z",
+            "completedAt": "2026-12-03T18:00:00Z",
+        },
+    )
+    result = service.get_delivery_status(delivery_id=101, customer_id=1)
+    assert result["status"] == "delivered"
+    assert result["category"] == "delivered"
+    assert result["completedAt"] == "2026-12-03T18:00:00Z"
+
+
+def test_get_delivery_status_cancelled_category(service, repos):
+    repos.delivery.update_delivery(102, {"status": "cancelled"})
+    result = service.get_delivery_status(delivery_id=102, customer_id=1)
+    assert result["status"] == "cancelled"
+    assert result["category"] == "cancelled"
+
+
+def test_get_delivery_status_other_customer_raises_forbidden(service):
+    with pytest.raises(DeliveryForbiddenError):
+        service.get_delivery_status(delivery_id=103, customer_id=1)
+
+
+def test_get_delivery_status_missing_raises_not_found(service):
+    with pytest.raises(DeliveryNotFoundError):
+        service.get_delivery_status(delivery_id=999, customer_id=1)
