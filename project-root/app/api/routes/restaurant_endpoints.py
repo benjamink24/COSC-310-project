@@ -24,7 +24,7 @@ def _require_restaurant_owner_access(restaurant_id: int, session: dict) -> dict:
 @router.get("/",
             response_model = list[restaurant_name_cuisine_model],
             summary="Lists restaurants",
-            description="Returns the name, cuisine, and ID of all restaurants",
+            description="Returns the names, cuisines, and IDs of available restaurants.",
             responses={404: {"model": error_response_model, "description": "Restaurant not found"}})
 def list_restaurants():
     restaurant_list = restaurant.get_restaurants()
@@ -33,8 +33,9 @@ def list_restaurants():
 # 2. CREATE a restaurant (Working)
 @router.post("/", 
              response_model=restaurant_model,
-             summary="create a new reastaurant",
-             description="Creates a new restaurant in the json file from the provided data which is vetted by the pydantic model", status_code=201)
+             summary="Create a restaurant",
+             description="Creates a restaurant associated with the authenticated owner.",
+             status_code=201)
 def create_restaurant(
     restaurant_data: restaurant_model,
     session: dict = Depends(require_restaurant_owner),
@@ -47,8 +48,9 @@ def create_restaurant(
 # 3. UPDATE a restaurant (Fixes 405 if missing)
 @router.put("/{rest_id}", 
             response_model=restaurant_model,
-            summary="updates a reastaurant",
-            description="Updates a restaurant in the json file from the provided data which is vetted by the pydantic model",status_code=201)
+            summary="Update a restaurant",
+            description="Updates the specified restaurant if it belongs to the authenticated owner.",
+            status_code=201)
 def update_restaurant(
     rest_id: int,
     update_data: restaurant_model,
@@ -64,8 +66,9 @@ def update_restaurant(
 # 4. ADD MENU ITEM (Fixes 405 if missing)
 @router.post("/{res_id}/menu", 
              response_model=restaurant_model,
-             summary="creates a menu item",
-             description="Updates a restaurant in the json file from the provided data which is vetted by the pydantic model",status_code=201)
+             summary="Add a menu item",
+             description="Adds a menu item to the specified restaurant if it belongs to the authenticated owner.",
+             status_code=201)
 def add_menu_item(
     res_id: int,
     menu_item: menu_model,
@@ -79,8 +82,8 @@ def add_menu_item(
 
 
 @router.put("/{res_id}/menu/{item_name}",
-            summary="Updates a menu item",
-            description="Updates a menu item in the json file from the provided data which is vetted by the pydantic model", 
+            summary="Update a menu item",
+            description="Updates the named menu item in the specified restaurant if it belongs to the authenticated owner.",
             response_model=restaurant_model)
 def update_menu_item(
     res_id: int,
@@ -145,8 +148,8 @@ def view_restaurant_menu_item(restaurant_id: int, menu_item: str):
 
 
 
-@router.get("/filter/{cuisine_type}", response_model= list[restaurant_name_model], summary="filters avalible restaurants by cuisine",  
-            description="Returns the name and Id of one restaurants sharing a cuisine type, looked up by cuisine (case-insensitive)",
+@router.get("/filter/{cuisine_type}", response_model= list[restaurant_name_model], summary="Filter restaurants by cuisine",
+            description="Returns the names and IDs of available restaurants matching the cuisine, case-insensitively.",
             responses={ 404: {"model": error_response_model, "description": "Restaurant or menu item not found"}})
 def filter_restaurants(cuisine_type: str):
     return restaurant.get_restaurants_by_cuisine_type(cuisine_type)

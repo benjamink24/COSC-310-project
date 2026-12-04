@@ -32,6 +32,10 @@ app.include_router(order_router)
 
 
 
-@app.get("/health")
+@app.get(
+    "/health",
+    summary="Check API health",
+    description="Returns a simple status response to confirm the API is running.",
+)
 def health():
     return {"status": "ok"}
