@@ -6,7 +6,12 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.api.routes import cart_endpoints, checkout_endpoints, customer_endpoints
+from app.api.routes import (
+    cart_endpoints,
+    checkout_endpoints,
+    customer_endpoints,
+    order_endpoints,
+)
 from app.services.customer_service import customerService
 
 client = TestClient(app)
@@ -101,6 +106,8 @@ def data_files(tmp_path, monkeypatch):
         (checkout_service.customer_repo, "customers"),
         (checkout_service.res_repo, "restaurants"),
         (customer_endpoints.customer.repo, "customers"),
+        (order_endpoints.order.order_repo, "orders"),
+        (order_endpoints.order.customer_repo, "customers"),
     ]
     for repo, name in targets:
         monkeypatch.setattr(repo, "file_path", files[name])
@@ -161,6 +168,37 @@ def test_second_order_gets_the_next_id(data_files):
     assert (first["orderId"], second["orderId"]) == (1, 2)
     assert client.get("/checkout/history/me", headers=login(1)).json() == []
     assert [order["orderId"] for order in read(data_files["orders"])["orders"]] == [1, 2]
+
+
+def test_customer_can_view_only_their_own_active_and_historical_orders(data_files):
+    add_to_cart(client)
+    active_order = checkout(client).json()
+    headers = login(1)
+
+    active_response = client.get(
+        f"/order/{active_order['orderId']}",
+        headers=headers,
+    )
+    assert active_response.status_code == 200
+    assert active_response.json() == active_order
+
+    historical_order = {
+        **active_order,
+        "orderId": 99,
+        "status": "completed",
+        "active": False,
+    }
+    order_endpoints.order.customer_repo.add_order(historical_order)
+    history_response = client.get("/order/99", headers=headers)
+    assert history_response.status_code == 200
+    assert history_response.json() == historical_order
+
+    assert client.get(f"/order/{active_order['orderId']}").status_code == 401
+    assert client.get(
+        f"/order/{active_order['orderId']}",
+        headers=login(3),
+    ).status_code == 404
+
 
 def test_can_order_from_another_restaurant_after_checkout():
     add_to_cart(client, restaurantId=1)

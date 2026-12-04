@@ -1,3 +1,4 @@
+from typing import Literal
 from pydantic import BaseModel, Field
 from app.schemas.cart import cart_line_model
 
@@ -9,7 +10,7 @@ class order_model(BaseModel):
     items: list[cart_line_model] = Field(min_length=1)
     total: float = Field(ge=0, allow_inf_nan=False)
     paymentMethod: str
-    status: str = "placed"
+    status: Literal["placed","in progress","out for delivery", "completed","canceled"]
     active: bool = True
     timestamp: str
 
@@ -24,6 +25,6 @@ class cancel_order_model(BaseModel):
 class update_order_model(BaseModel):
     orderId: int
     restaurantId: int
-    status: str
+    status: Literal["placed","in progress","out for delivery"]
     active: bool = True
     timestamp: str

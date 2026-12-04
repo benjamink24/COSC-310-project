@@ -7,6 +7,20 @@ from .repository import AbstractRepository
 def running_tests() -> bool:
     return os.environ.get("RUNNING_TESTS") == "1"
 
+
+def empty_report() -> dict:
+    return {
+        "revenue": 0,
+        "highest_sales": None,
+        "status": {
+            "placed": 0,
+            "in progress": 0,
+            "out for delivery": 0,
+            "completed": 0,
+            "canceled": 0,
+        },
+    }
+
 class resRepo(AbstractRepository):
     def __init__(self, file_path: str | None = None):
         if file_path is None:
@@ -73,6 +87,7 @@ class resRepo(AbstractRepository):
         else:
             new_id = 1
         res_dict["id"] = new_id
+        res_dict["report"] = empty_report()
         restaurants.append(res_dict)
         self.save_all(restaurants)
         return res_dict
@@ -105,6 +120,7 @@ class resRepo(AbstractRepository):
             if "id" in r and str(r.get("id")) == str(restaurant_id):
                 if "menu" not in r or r["menu"] is None:
                     r["menu"] = []
+                menu_item_dict["sales"]=0
                 r["menu"].append(menu_item_dict)
                 self.save_all(restaurants)
                 return r
@@ -126,3 +142,36 @@ class resRepo(AbstractRepository):
                         self.save_all(restaurants)
                         return r
         return None
+    
+    def update_report(self, restaurant_id: int, update_data: dict):
+        restaurants = self.get_all_restaurants()
+        for r in restaurants:
+            if "id" in r and str(r.get("id")) == str(restaurant_id):
+                if not isinstance(r.get("report"), dict):
+                    r["report"] = empty_report()
+                r["report"].update(update_data)
+                self.save_all(restaurants)
+                return r["report"]
+        return None
+    
+    def get_menu_item_by_highest_sales(self, restaurant_id: int):
+        restaurants = self.get_all_restaurants()
+        for r in restaurants:
+            if "id" in r and str(r.get("id")) == str(restaurant_id):
+                highest = 0
+                menu = r.get("menu") or []
+                highest_menu_item = None 
+                for item in menu:
+                    sales = item.get("sales", 0)
+                    if sales > highest:
+                        highest = sales
+                        highest_menu_item = item             
+                return highest_menu_item
+        return None
+
+    def get_reports(self, restaurantId:int):
+        restaurant = self.get_restaurants_by_id(restaurantId)
+        if restaurant is None:
+            return None
+        return restaurant.get("report")
+

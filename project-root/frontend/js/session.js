@@ -15,7 +15,7 @@ export function readCurrentUser() {
         return null;
     }
 
-    if (!session || !["customer", "restaurant", "admin"].includes(session.role)) {
+    if (!session || !["customer", "restaurant"].includes(session.role)) {
         sessionStorage.removeItem(SESSION_KEY);
         return null;
     }
@@ -36,7 +36,7 @@ export function isCustomerUser() {
 export function canManageRestaurantEndpoints() {
     return Boolean(
         currentUser &&
-        ["restaurant", "admin"].includes(currentUser.role)
+        currentUser.role === "restaurant"
     );
 }
 
@@ -51,7 +51,7 @@ export function canManageRestaurant(restaurantId) {
 export function canViewRestaurant(restaurantId) {
     return Boolean(
         currentUser &&
-        (["customer", "admin"].includes(currentUser.role) ||
+        (currentUser.role === "customer" ||
         canManageRestaurant(restaurantId)
         )
     );
