@@ -2,7 +2,7 @@ from pydantic import BaseModel, Field
 
 class create_delivery_model(BaseModel):
     """Body of POST /deliveries/"""
-    orderId: int
+    orderId: int = Field(ge=1)
 
 class assign_driver_model(BaseModel):
     """Body of PUT /deliveries/{delivery_id}/driver"""
