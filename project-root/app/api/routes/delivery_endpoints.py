@@ -1,0 +1,85 @@
+from fastapi import APIRouter, Depends, HTTPException
+from app.api.dependencies import require_customer_authentication, require_restaurant_owner
+from app.schemas.customer import error_response_model
+from app.schemas.delivery import *
+from app.services.delivery_service import (
+    DeliveryNotEligibleError,
+    DeliveryNotFoundError,
+    DeliveryForbiddenError,
+    OrderNotFoundError,
+    deliveryService
+)
+
+router: APIRouter= APIRouter(prefix="/deliveries", tags=["deliveries"])
+delivery: deliveryService = deliveryService()
+
+@router.get("/{delivery_id}/driver",
+            response_model=delivery_driver_response_model,
+            summary="Get assigned delivery driver info",
+            description="Returns delivery driver assignment status and driver details for a customer's order",
+            responses={403: {"model": error_response_model, "description": "Not authorized to view this delivery"},
+                      404: {"model": error_response_model, "description": "Delivery not found"}})
+def get_delivery_driver(delivery_id: int, session: dict = Depends(require_customer_authentication)):
+    cId = session["cId"]
+    record = delivery.repo.get_delivery_by_id(delivery_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="delivery not found")
+    if record.get("cId") != cId:
+        raise HTTPException(status_code=403, detail="not authorized to view this delivery")
+    return delivery.get_driver_info(delivery_id, cId)
+
+@router.post("/",
+             response_model=delivery_model,
+             status_code=201,
+             summary="Create a delivery for an order",
+             description="Creates a pending delivery for one of the restaurant's orders. Only orders that are ready for delivery are eligible, and an order can only have one active delivery at a time",
+             responses={401: {"model": error_response_model, "description": "Restaurant owner authentication required"},
+                        403: {"model": error_response_model, "description": "Order belongs to another restaurant"},
+                        404: {"model": error_response_model, "description": "Order not found"},
+                        409: {"model": error_response_model, "description": "Order is not eligible, or already has an active delivery"}})
+def create_delivery(request: create_delivery_model, session: dict = Depends(require_restaurant_owner)):
+    try:
+        return delivery.create_delivery(request.orderId, session["restaurantId"])
+    except OrderNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error))
+    except DeliveryForbiddenError as error:
+        raise HTTPException(status_code=403, detail=str(error))
+    except DeliveryNotEligibleError as error:
+        # also covers ActiveDeliveryExistsError
+        raise HTTPException(status_code=409, detail=str(error))
+
+@router.get("/{delivery_id}/status",
+            response_model=delivery_status_response_model,
+            summary="Get order delivery status",
+            description="Returns the current delivery status and whether the order is active, delivered, or cancelled",
+            responses={403: {"model": error_response_model, "description": "Not authorized to view this delivery"},
+                       404: {"model": error_response_model, "description": "Delivery not found"}})
+def get_delivery_status(delivery_id: int, session: dict = Depends(require_customer_authentication)):
+    cId = session["cId"]
+    try:
+        return delivery.get_delivery_status(delivery_id, cId)
+    except DeliveryNotFoundError:
+        raise HTTPException(status_code=404, detail="delivery not found")
+    except DeliveryForbiddenError:
+        raise HTTPException(status_code=403, detail="not authorized to view this delivery")
+
+@router.patch("/{delivery_id}/status",
+              response_model=delivery_status_response_model,
+              summary="Update delivery status",
+              description="Updates delivery progress status and records completion timestamp when delivered",
+              responses={400: {"model": error_response_model, "description": "Invalid delivery status"},
+                         401: {"model": error_response_model, "description": "Restaurant owner authentication required"},
+                         404: {"model": error_response_model, "description": "Delivery not found"}})
+def update_delivery_status(
+    delivery_id: int,
+    request: update_delivery_status_model,
+    session: dict = Depends(require_restaurant_owner),
+):
+    try:
+        return delivery.update_delivery_status(delivery_id, request.status, session["restaurantId"])
+    except DeliveryNotFoundError:
+        raise HTTPException(status_code=404, detail="delivery not found")
+    except DeliveryForbiddenError as error:
+        raise HTTPException(status_code=403, detail=str(error))
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))

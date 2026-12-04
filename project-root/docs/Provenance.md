@@ -230,3 +230,38 @@ AI Tool: GitHub Copilot
 Purpose: Used AI assistance to implement report models and an authenticated endpoint for restaurant owners to view reports for their restaurant.
 Validation: Targeted report service and restaurant-owner endpoint tests passed.
 PR: Not assigned
+  
+Entry 33
+Student: Kai Maleniza
+Artifact: delivery tests
+Label: AI-revised
+AI Tool: Gemini
+Purpose: helped revised delivery endpoint and delivery service tests to be seeded like cart endpoint and cart service tests
+PR: 205
+
+Entry 34
+Student: Kai Maleniza
+Artifact: m3-sprint md
+Label: AI-ASSISTED
+AI Tool: Gemini
+Purpose: Assisted help with our M3 sprint md
+Validation: Will be peer reviewed for any mistakes
+PR: 202
+
+Entry 35
+Student: Kai Maleniza
+Artifact: driver workflow
+Label: AI-ASSISTED
+AI Tool: Gemini
+Purpose: assisted help with creation of driver workflow
+Validation: Will be peer reviewed for any mistakes
+PR: 209
+
+Entry 36
+Student: Kai Maleniza
+Artifact: driver workflow tests
+Label: AI-revised
+AI Tool: Gemini
+Purpose: revised driver tests to be seeded like customer tests
+Validation: Will be peer reviewed for any mistakes
+PR: 209
