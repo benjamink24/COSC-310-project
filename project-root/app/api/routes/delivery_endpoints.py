@@ -1,5 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException
-from app.api.dependencies import require_customer_authentication, require_restaurant_owner
+from app.api.dependencies import (
+    require_customer_authentication,
+    require_driver_authentication,
+    require_restaurant_owner,
+)
 from app.schemas.customer import error_response_model
 from app.schemas.delivery import *
 from app.services.delivery_service import (
@@ -47,3 +51,58 @@ def create_delivery(request: create_delivery_model, session: dict = Depends(requ
     except DeliveryNotEligibleError as error:
         # also covers ActiveDeliveryExistsError
         raise HTTPException(status_code=409, detail=str(error))
+
+@router.post("/{delivery_id}/complete",
+             response_model=delivery_model,
+             summary="Mark an assigned delivery as completed",
+             description="Sets a dispatched delivery to delivered and marks its order as delivered. Only the assigned driver can complete a delivery, and a delivery can only be completed once",
+             responses={401: {"model": error_response_model, "description": "Driver authentication required"},
+                        403: {"model": error_response_model, "description": "Delivery is not assigned to this driver"},
+                        404: {"model": error_response_model, "description": "Delivery not found"},
+                        409: {"model": error_response_model, "description": "Delivery is not dispatched, or is already completed"}})
+def complete_delivery(delivery_id: int, session: dict = Depends(require_driver_authentication)):
+    try:
+        return delivery.complete_delivery(delivery_id, session["dId"])
+    except DeliveryNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error))
+    except DeliveryForbiddenError as error:
+        raise HTTPException(status_code=403, detail=str(error))
+    except DeliveryNotEligibleError as error:
+        raise HTTPException(status_code=409, detail=str(error))
+
+@router.get("/{delivery_id}/status",
+            response_model=delivery_status_response_model,
+            summary="Get order delivery status",
+            description="Returns the current delivery status and whether the order is active, delivered, or cancelled",
+            responses={403: {"model": error_response_model, "description": "Not authorized to view this delivery"},
+                       404: {"model": error_response_model, "description": "Delivery not found"}})
+def get_delivery_status(delivery_id: int, session: dict = Depends(require_customer_authentication)):
+    cId = session["cId"]
+    try:
+        return delivery.get_delivery_status(delivery_id, cId)
+    except DeliveryNotFoundError:
+        raise HTTPException(status_code=404, detail="delivery not found")
+    except DeliveryForbiddenError:
+        raise HTTPException(status_code=403, detail="not authorized to view this delivery")
+
+@router.patch("/{delivery_id}/status",
+              response_model=delivery_status_response_model,
+              summary="Update delivery status",
+              description="Updates delivery progress status and records completion timestamp when delivered",
+              responses={400: {"model": error_response_model, "description": "Invalid delivery status"},
+                         401: {"model": error_response_model, "description": "Restaurant owner authentication required"},
+                         404: {"model": error_response_model, "description": "Delivery not found"}})
+def update_delivery_status(
+    delivery_id: int,
+    request: update_delivery_status_model,
+    session: dict = Depends(require_restaurant_owner),
+):
+    try:
+        return delivery.update_delivery_status(delivery_id, request.status, session["restaurantId"])
+    except DeliveryNotFoundError:
+        raise HTTPException(status_code=404, detail="delivery not found")
+    except DeliveryForbiddenError as error:
+        raise HTTPException(status_code=403, detail=str(error))
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+

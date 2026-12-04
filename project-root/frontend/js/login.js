@@ -160,28 +160,26 @@ document
         try {
             let session = null;
 
-            if (username !== "admin") {
-                const customerResponse = await fetch(
-                    `${API_URL}/customer/login`,
-                    {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify({ username, password })
-                    }
-                );
-
-                if (customerResponse.ok) {
-                    session = await customerResponse.json();
-                } else if (customerResponse.status !== 401) {
-                    throw new Error(
-                        `Could not check customer account (HTTP ${customerResponse.status}).`
-                    );
+            const customerResponse = await fetch(
+                `${API_URL}/customer/login`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ username, password })
                 }
+            );
+
+            if (customerResponse.ok) {
+                session = await customerResponse.json();
+            } else if (customerResponse.status !== 401) {
+                throw new Error(
+                    `Could not check customer account (HTTP ${customerResponse.status}).`
+                );
             }
 
-            if (!session && username !== "admin") {
+            if (!session) {
                 const ownerResponse = await fetch(
                     `${API_URL}/restaurant-owners/login`,
                     {
@@ -200,10 +198,6 @@ document
                         `Could not check restaurant owner account (HTTP ${ownerResponse.status}).`
                     );
                 }
-            }
-
-            if (!session && username === "admin" && password === "admin") {
-                session = { username, role: "admin" };
             }
 
             if (!session) {

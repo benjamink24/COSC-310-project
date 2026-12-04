@@ -142,8 +142,7 @@ export function applyAccountChrome() {
     document.getElementById("account-name").textContent = currentUser.username;
     const roleLabels = {
         customer: "Customer account",
-        restaurant: currentUser.restaurantName || "Restaurant account",
-        admin: "Admin account"
+        restaurant: currentUser.restaurantName || "Restaurant account"
     };
     document.getElementById("account-role").textContent = roleLabels[currentUser.role];
     document.getElementById("deactivate-account-button").hidden =

@@ -92,6 +92,63 @@ def test_owner_profile_requires_valid_session_and_hides_password(temporary_accou
     assert "passwordHash" not in profile
 
 
+def test_owner_report_requires_authentication_and_returns_report_model(
+    temporary_account_files,
+):
+    _, session = register_owner("report-owner", "Report Restaurant")
+
+    assert client.get("/restaurant-owners/reports").status_code == 401
+    response = client.get(
+        "/restaurant-owners/reports",
+        headers={"Authorization": f"Bearer {session['accessToken']}"},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "revenue": 0,
+        "highest_sales": None,
+        "status": {
+            "placed": 0,
+            "in progress": 0,
+            "out for delivery": 0,
+            "completed": 0,
+            "canceled": 0,
+        },
+    }
+
+
+def test_owner_report_is_scoped_to_authenticated_restaurant(temporary_account_files):
+    _, first_session = register_owner("first-report-owner", "First Restaurant")
+    _, second_session = register_owner("second-report-owner", "Second Restaurant")
+    restaurants_file = temporary_account_files[1]
+    restaurants = json.loads(restaurants_file.read_text(encoding="utf-8"))
+    restaurants[0]["report"]["revenue"] = 17.5
+    restaurants[0]["report"]["highest_sales"] = {
+        "Name": "Popular Dish",
+        "Price": 15.0,
+        "Availability": True,
+        "sales": 3,
+    }
+    restaurants[0]["report"]["status"]["in progress"] = 2
+    restaurants[1]["report"]["revenue"] = 42.0
+    restaurants_file.write_text(json.dumps(restaurants), encoding="utf-8")
+
+    first_report = client.get(
+        "/restaurant-owners/reports",
+        headers={"Authorization": f"Bearer {first_session['accessToken']}"},
+    )
+    second_report = client.get(
+        "/restaurant-owners/reports",
+        headers={"Authorization": f"Bearer {second_session['accessToken']}"},
+    )
+
+    assert first_report.json()["revenue"] == 17.5
+    assert first_report.json()["highest_sales"]["Name"] == "Popular Dish"
+    assert first_report.json()["highest_sales"]["sales"] == 3
+    assert first_report.json()["status"]["in progress"] == 2
+    assert second_report.json()["revenue"] == 42.0
+
+
 def test_owner_can_only_retrieve_the_restaurant_for_their_session(
     temporary_account_files,
 ):
