@@ -201,3 +201,21 @@ AI Tool: cursor agent
 Purpose: to create concreate validation for order service logic. and to fix already defined test due to architetural changes relating to history route->repo
 Validation: validation upon pr
 PR: none
+
+Entry 30
+Student: ben kelly
+Artifact: restauants.json
+Label: AI-generated
+AI Tool: cursor agent
+Purpose: to redefine schema of json files effected by the instantiation of reporting for example ensuring all old restaurant had the needed reporiting feilds
+Validation: validation upon pr
+PR: none
+
+Entry 31
+Student: ben kelly
+Artifact: order service, report service, restaurant repo
+Label: AI-refactored
+AI Tool: cursor agent
+Purpose: to determine and fix any logical errors in the instantiated report logic and correct the relevent code.
+Validation: validation upon pr
+PR: none
