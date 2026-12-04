@@ -6,7 +6,18 @@
         "Address": "456 New St",
         "Hours": "10:00 AM - 6:00 PM",
         "Photos": [],
-        "menu": []
+        "menu": [],
+        "report": {
+            "revenue": 0,
+            "highest_sales": null,
+            "status": {
+                "placed": 0,
+                "in progress": 0,
+                "out for delivery": 0,
+                "completed": 0,
+                "canceled": 0
+            }
+        }
     },
     {
         "id": 6,
@@ -15,8 +26,17 @@
         "Address": "123 Test St",
         "Hours": "9:00 AM - 5:00 PM",
         "Photos": [],
-        "menu": [
-            
-        ]
+        "menu": [],
+        "report": {
+            "revenue": 0,
+            "highest_sales": null,
+            "status": {
+                "placed": 0,
+                "in progress": 0,
+                "out for delivery": 0,
+                "completed": 0,
+                "canceled": 0
+            }
+        }
     }
 ]
