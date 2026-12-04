@@ -168,6 +168,15 @@ Validation: Will be peer reviewed for any mistakes
 PR: none
 
 Entry 27
+Student: Kai Maleniza
+Artifact: m3-sprint md
+Label: AI-ASSISTED
+AI Tool: Gemini
+Purpose: Assisted help with our M2 sprint md
+Validation: Will be peer reviewed for any mistakes
+PR: 187
+
+entry 28
 Student: ben kelly
 Artifact: github tasks
 Label: AI-GENERATED
@@ -176,7 +185,7 @@ Purpose: to flush out pre defined user stories and provide more information. thi
 Validation: group mates have agreed to reveiw m3 requirments and vet there individual user stories.
 PR: none
 
-Entry 28
+Entry 29
 Student: ben kelly
 Artifact: order services/repo
 Label: AI-revised
@@ -186,7 +195,7 @@ by hand.
 Validation: code was rewritten to fix syntax and logic errors will be reveiwed externally upon pr
 PR:
 
-Entry 29
+Entry 30
 Student: ben kelly
 Artifact: frontend, order.js, main.js
 Label: AI-generated
@@ -195,7 +204,7 @@ Purpose: to create the front end for predefined endpoint and service logics.
 Validation: group mates have agreed to reveiw m3 requirments and vet there individual user stories.
 PR: none
 
-Entry 29
+Entry 31
 Student: ben kelly
 Artifact: test checkouy flow/ service, test_order_service
 Label: AI-generated
@@ -265,3 +274,4 @@ AI Tool: Gemini
 Purpose: revised driver tests to be seeded like customer tests
 Validation: Will be peer reviewed for any mistakes
 PR: 209
+
