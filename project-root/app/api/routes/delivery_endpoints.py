@@ -3,8 +3,10 @@ from app.api.dependencies import require_customer_authentication, require_restau
 from app.schemas.customer import error_response_model
 from app.schemas.delivery import *
 from app.services.delivery_service import (
+    DeliveryNotEligibleError,
     DeliveryNotFoundError,
     DeliveryForbiddenError,
+    OrderNotFoundError,
     deliveryService
 )
 
@@ -25,3 +27,23 @@ def get_delivery_driver(delivery_id: int, session: dict = Depends(require_custom
     if record.get("cId") != cId:
         raise HTTPException(status_code=403, detail="not authorized to view this delivery")
     return delivery.get_driver_info(delivery_id, cId)
+
+@router.post("/",
+             response_model=delivery_model,
+             status_code=201,
+             summary="Create a delivery for an order",
+             description="Creates a pending delivery for one of the restaurant's orders. Only orders that are ready for delivery are eligible, and an order can only have one active delivery at a time",
+             responses={401: {"model": error_response_model, "description": "Restaurant owner authentication required"},
+                        403: {"model": error_response_model, "description": "Order belongs to another restaurant"},
+                        404: {"model": error_response_model, "description": "Order not found"},
+                        409: {"model": error_response_model, "description": "Order is not eligible, or already has an active delivery"}})
+def create_delivery(request: create_delivery_model, session: dict = Depends(require_restaurant_owner)):
+    try:
+        return delivery.create_delivery(request.orderId, session["restaurantId"])
+    except OrderNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error))
+    except DeliveryForbiddenError as error:
+        raise HTTPException(status_code=403, detail=str(error))
+    except DeliveryNotEligibleError as error:
+        # also covers ActiveDeliveryExistsError
+        raise HTTPException(status_code=409, detail=str(error))
