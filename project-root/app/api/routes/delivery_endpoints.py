@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from app.api.dependencies import (
     require_customer_authentication,
     require_driver_authentication,
@@ -10,12 +10,40 @@ from app.services.delivery_service import (
     DeliveryNotEligibleError,
     DeliveryNotFoundError,
     DeliveryForbiddenError,
+    DriverNotFoundError,
     OrderNotFoundError,
     deliveryService
 )
 
 router: APIRouter= APIRouter(prefix="/deliveries", tags=["deliveries"])
 delivery: deliveryService = deliveryService()
+
+@router.get("/restaurant/me",
+            response_model=list[delivery_model],
+            summary="List the restaurant's deliveries",
+            description="Returns every delivery created for the logged-in restaurant's orders. Pass ?status= (for example pending, assigned, out for delivery, delivered) to filter",
+            responses={401: {"model": error_response_model, "description": "Restaurant owner authentication required"}})
+def get_restaurant_deliveries(status: str | None = Query(default=None, max_length=50),
+                              session: dict = Depends(require_restaurant_owner)):
+    return delivery.get_restaurant_deliveries(session["restaurantId"], status)
+
+@router.get("/driver/me",
+            response_model=list[delivery_model],
+            summary="List the driver's deliveries",
+            description="Returns every delivery assigned to the logged-in driver. Pass ?status= to filter",
+            responses={401: {"model": error_response_model, "description": "Driver authentication required"}})
+def get_driver_deliveries(status: str | None = Query(default=None, max_length=50),
+                          session: dict = Depends(require_driver_authentication)):
+    return delivery.get_driver_deliveries(session["dId"], status)
+
+@router.get("/customer/me",
+            response_model=list[delivery_driver_response_model],
+            summary="List the customer's deliveries",
+            description="Returns the status and driver name of every delivery for the logged-in customer's orders. Pass ?status= to filter",
+            responses={401: {"model": error_response_model, "description": "Customer authentication required"}})
+def get_customer_deliveries(status: str | None = Query(default=None, max_length=50),
+                            session: dict = Depends(require_customer_authentication)):
+    return delivery.get_customer_deliveries(session["cId"], status)
 
 @router.get("/{delivery_id}/driver",
             response_model=delivery_driver_response_model,
@@ -50,6 +78,42 @@ def create_delivery(request: create_delivery_model, session: dict = Depends(requ
         raise HTTPException(status_code=403, detail=str(error))
     except DeliveryNotEligibleError as error:
         # also covers ActiveDeliveryExistsError
+        raise HTTPException(status_code=409, detail=str(error))
+
+@router.put("/{delivery_id}/driver",
+            response_model=delivery_model,
+            summary="Assign a driver to a delivery",
+            description="Assigns an active driver, identified by dId, to one of the restaurant's deliveries and sets it to assigned. A driver can be changed until the delivery is out for delivery",
+            responses={401: {"model": error_response_model, "description": "Restaurant owner authentication required"},
+                       403: {"model": error_response_model, "description": "Delivery belongs to another restaurant"},
+                       404: {"model": error_response_model, "description": "Delivery or driver not found"},
+                       409: {"model": error_response_model, "description": "Delivery is already out for delivery or finished"}})
+def assign_driver(delivery_id: int, request: assign_driver_model, session: dict = Depends(require_restaurant_owner)):
+    try:
+        return delivery.assign_driver(delivery_id, request.dId, session["restaurantId"])
+    except (DeliveryNotFoundError, DriverNotFoundError) as error:
+        raise HTTPException(status_code=404, detail=str(error))
+    except DeliveryForbiddenError as error:
+        raise HTTPException(status_code=403, detail=str(error))
+    except DeliveryNotEligibleError as error:
+        raise HTTPException(status_code=409, detail=str(error))
+
+@router.post("/{delivery_id}/dispatch",
+             response_model=delivery_model,
+             summary="Mark an assigned delivery as out for delivery",
+             description="The assigned driver picks the order up. The delivery and its order both become 'out for delivery'",
+             responses={401: {"model": error_response_model, "description": "Driver authentication required"},
+                        403: {"model": error_response_model, "description": "Delivery is not assigned to this driver"},
+                        404: {"model": error_response_model, "description": "Delivery not found"},
+                        409: {"model": error_response_model, "description": "Delivery is not assigned yet, or is already out for delivery or finished"}})
+def dispatch_delivery(delivery_id: int, session: dict = Depends(require_driver_authentication)):
+    try:
+        return delivery.dispatch_delivery(delivery_id, session["dId"])
+    except (DeliveryNotFoundError, OrderNotFoundError) as error:
+        raise HTTPException(status_code=404, detail=str(error))
+    except DeliveryForbiddenError as error:
+        raise HTTPException(status_code=403, detail=str(error))
+    except DeliveryNotEligibleError as error:
         raise HTTPException(status_code=409, detail=str(error))
 
 @router.post("/{delivery_id}/complete",

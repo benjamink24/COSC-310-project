@@ -29,10 +29,12 @@ def _order(orderId, status):
         "timestamp": "2026-12-03T12:00:00",
     }
 
+DRIVER_IDS = {"Jordan Rivera": 1, "Sam Lee": 2}   # drivers are identified by dId, the name is display only
+
 def _delivery(deliveryId, orderId, status, driverName, **overrides):
     return {
         "deliveryId": deliveryId, "orderId": orderId, "restaurantId": 1, "cId": 1,
-        "driverName": driverName, "status": status, "createdAt": "2026-12-03T17:00:00Z",
+        "dId": DRIVER_IDS.get(driverName), "driverName": driverName, "status": status, "createdAt": "2026-12-03T17:00:00Z",
         "updatedAt": "2026-12-03T17:00:00Z", "completedAt": None, **overrides,
     }
 
