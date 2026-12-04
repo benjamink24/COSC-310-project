@@ -1,12 +1,11 @@
 import json
 from pathlib import Path
-import os
 from .repository import AbstractRepository
 
 class customerRepo(AbstractRepository):
     def __init__(self, file_path: str | None = None):
         if file_path is None:
-            file_path =  "./data/customers.json" #causes error as the file switches "./data/test.json" if running_tests() else
+            file_path = "./data/customers.json"
         self.file_path: Path = Path(file_path)
 
     def get_all(self) -> list:
@@ -31,18 +30,6 @@ class customerRepo(AbstractRepository):
             return filtered
     def get_all_customers(self) -> list:
                 return self.get_all()
-
-    def get_by_credentials(self, username: str, password: str) -> dict | None:
-        for customer in self.get_all_customers():
-            if (
-                customer.get("username") == username
-                and customer.get("password") == password
-                and customer.get("active", True)
-            ):
-                return customer
-        return None
-
-
 
     def add_customer(self, customer_dict: dict) -> dict:
                 customers = self.get_all_customers()

@@ -1,16 +1,11 @@
 import json
 from pathlib import Path
-import os
 from .repository import AbstractRepository
-
-
-def running_tests() -> bool:
-    return os.environ.get("RUNNING_TESTS") == "1"
 
 class resRepo(AbstractRepository):
     def __init__(self, file_path: str | None = None):
         if file_path is None:
-            file_path =  "./data/restaurants.json" #causes error as the file switches "./data/test.json" if running_tests() else
+            file_path = "./data/restaurants.json"
 
         self.file_path: Path = Path(file_path)
 

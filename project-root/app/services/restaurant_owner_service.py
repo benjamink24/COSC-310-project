@@ -1,5 +1,3 @@
-import hashlib
-import hmac
 import secrets
 import threading
 import time
@@ -8,6 +6,7 @@ from fastapi import HTTPException
 
 from app.repositories.restaurant_owner_repo import restaurantOwnerRepo
 from app.repositories.restaurant_repo import resRepo
+from app.password_security import hash_password, token_key, verify_password
 
 PASSWORD_HASH_ITERATIONS = 310_000
 SESSION_TTL_SECONDS = 3600
@@ -165,33 +164,15 @@ class restaurantOwnerService:
 
     @staticmethod
     def _hash_password(password: str) -> str:
-        salt = secrets.token_bytes(16)
-        password_hash = hashlib.pbkdf2_hmac(
-            "sha256", password.encode("utf-8"), salt, PASSWORD_HASH_ITERATIONS
-        )
-        return (
-            f"pbkdf2_sha256${PASSWORD_HASH_ITERATIONS}"
-            f"${salt.hex()}${password_hash.hex()}"
-        )
+        return hash_password(password, PASSWORD_HASH_ITERATIONS)
 
     @staticmethod
     def _verify_password(password: str, stored_hash: str) -> bool:
-        try:
-            algorithm, iterations, salt_hex, expected_hash_hex = stored_hash.split("$", 3)
-            if algorithm != "pbkdf2_sha256" or int(iterations) != PASSWORD_HASH_ITERATIONS:
-                return False
-            salt = bytes.fromhex(salt_hex)
-            expected_hash = bytes.fromhex(expected_hash_hex)
-        except (AttributeError, ValueError):
-            return False
-        actual_hash = hashlib.pbkdf2_hmac(
-            "sha256", password.encode("utf-8"), salt, PASSWORD_HASH_ITERATIONS
-        )
-        return hmac.compare_digest(actual_hash, expected_hash)
+        return verify_password(password, stored_hash, PASSWORD_HASH_ITERATIONS)
 
     @staticmethod
     def _token_key(access_token: str) -> str:
-        return hashlib.sha256(access_token.encode("utf-8")).hexdigest()
+        return token_key(access_token)
 
     def _remove_expired_sessions(self, now: float) -> None:
         expired = [
