@@ -48,4 +48,13 @@ class deliveryRepo:
         self.file_path.parent.mkdir(parents=True, exist_ok=True)
         with self.file_path.open("w", encoding="utf-8") as f:
             json.dump(data, f, indent=4)
- 
+
+    def update_delivery(self, deliveryId, updates: dict) -> dict | None:
+        deliveries = self.get_all_deliveries()
+        for index, d in enumerate(deliveries):
+            if str(d.get("deliveryId")) == str(deliveryId):
+                updated = {**d, **updates, "deliveryId": d["deliveryId"]}
+                deliveries[index] = updated
+                self.save_all(deliveries)
+                return updated
+        return None
