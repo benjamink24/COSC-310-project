@@ -10,24 +10,39 @@
             {
                 "Name": "Grilled Salmon",
                 "Price": 32.0,
-                "Availability": true
+                "Availability": true,
+                "sales": 0
             },
             {
                 "Name": "Beef Tenderloin",
                 "Price": 42.0,
-                "Availability": true
+                "Availability": true,
+                "sales": 0
             },
             {
                 "Name": "Seasonal Vegetable Risotto",
                 "Price": 28.0,
-                "Availability": true
+                "Availability": true,
+                "sales": 0
             },
             {
                 "Name": "Duck Confit",
                 "Price": 36.0,
-                "Availability": false
+                "Availability": false,
+                "sales": 0
             }
         ],
+        "report": {
+            "revenue": 0,
+            "highest_sales": null,
+            "status": {
+                "placed": 0,
+                "in progress": 0,
+                "out for delivery": 0,
+                "completed": 0,
+                "canceled": 0
+            }
+        },
         "ownerId": 2
     },
     {
@@ -41,25 +56,40 @@
             {
                 "Name": "Classic Eggs Benedict",
                 "Price": 18.0,
-                "Availability": true
+                "Availability": true,
+                "sales": 0
             },
             {
                 "Name": "French Toast",
                 "Price": 16.0,
-                "Availability": true
+                "Availability": true,
+                "sales": 0
             },
             {
                 "Name": "Breakfast Burrito",
                 "Price": 17.0,
-                "Availability": false
+                "Availability": false,
+                "sales": 0
             },
             {
                 "Name": "Blueberry Pancakes",
                 "Price": 15.0,
-                "Availability": false
+                "Availability": false,
+                "sales": 0
             }
         ],
-        "ownerId": 3
+        "ownerId": 3,
+        "report": {
+            "revenue": 0,
+            "highest_sales": null,
+            "status": {
+                "placed": 0,
+                "in progress": 0,
+                "out for delivery": 0,
+                "completed": 0,
+                "canceled": 0
+            }
+        }
     },
     {
         "id": 3,
@@ -72,30 +102,46 @@
             {
                 "Name": "string",
                 "Price": 0.0,
-                "Availability": true
+                "Availability": true,
+                "sales": 0
             },
             {
                 "Name": "Chicken Karaage",
                 "Price": 15.0,
-                "Availability": true
+                "Availability": true,
+                "sales": 0
             },
             {
                 "Name": "Tuna Tostada",
                 "Price": 18.0,
-                "Availability": true
+                "Availability": true,
+                "sales": 0
             },
             {
                 "Name": "Miso Black Cod",
                 "Price": 29.0,
-                "Availability": false
+                "Availability": false,
+                "sales": 0
             },
             {
                 "Name": "Sushi",
                 "Price": 23.0,
-                "Availability": false
+                "Availability": false,
+                "sales": 0
             }
         ],
-        "ownerId": 4
+        "ownerId": 4,
+        "report": {
+            "revenue": 0,
+            "highest_sales": null,
+            "status": {
+                "placed": 0,
+                "in progress": 0,
+                "out for delivery": 0,
+                "completed": 0,
+                "canceled": 0
+            }
+        }
     },
     {
         "id": 4,
@@ -108,25 +154,40 @@
             {
                 "Name": "string",
                 "Price": 0.0,
-                "Availability": true
+                "Availability": true,
+                "sales": 0
             },
             {
                 "Name": "Pepperoni Pizza",
                 "Price": 21.0,
-                "Availability": true
+                "Availability": true,
+                "sales": 0
             },
             {
                 "Name": "Prosciutto Pizza",
                 "Price": 23.0,
-                "Availability": true
+                "Availability": true,
+                "sales": 0
             },
             {
                 "Name": "Four Cheese Pizza",
                 "Price": 22.0,
-                "Availability": false
+                "Availability": false,
+                "sales": 0
             }
         ],
-        "ownerId": 5
+        "ownerId": 5,
+        "report": {
+            "revenue": 0,
+            "highest_sales": null,
+            "status": {
+                "placed": 0,
+                "in progress": 0,
+                "out for delivery": 0,
+                "completed": 0,
+                "canceled": 0
+            }
+        }
     },
     {
         "Name": "McDonalds",
@@ -137,7 +198,18 @@
         "menu": [],
         "ownerId": 1,
         "id": 7,
-        "active": false
+        "active": false,
+        "report": {
+            "revenue": 0,
+            "highest_sales": null,
+            "status": {
+                "placed": 0,
+                "in progress": 0,
+                "out for delivery": 0,
+                "completed": 0,
+                "canceled": 0
+            }
+        }
     },
     {
         "Name": "Pasta Galore",
@@ -149,10 +221,22 @@
             {
                 "Name": "Alfredo Penne",
                 "Price": 31.2,
-                "Availability": true
+                "Availability": true,
+                "sales": 0
             }
         ],
         "ownerId": 6,
-        "id": 8
+        "id": 8,
+        "report": {
+            "revenue": 0,
+            "highest_sales": null,
+            "status": {
+                "placed": 0,
+                "in progress": 0,
+                "out for delivery": 0,
+                "completed": 0,
+                "canceled": 0
+            }
+        }
     }
 ]

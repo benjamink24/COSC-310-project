@@ -22,6 +22,15 @@ class orderRepo(AbstractRepository):
     def get_all_orders(self) -> list:
         return self.get_all()
 
+    def count_by_status_rid(self, status: str, restaurantId: int):
+        orders =self.get_orders_by_rid(restaurantId)
+        total=0
+        for o in orders:
+            if o["status"].strip().lower() == status.strip().lower():
+                total = total +1
+        return total
+
+
     def add_order(self, order_dict: dict) -> dict:
         """Saves an order and gives it the next orderId (1 for the first order)."""
         orders = self.get_all_orders()

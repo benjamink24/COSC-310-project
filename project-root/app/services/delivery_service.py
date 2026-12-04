@@ -19,11 +19,26 @@ FINISHED_DELIVERY_STATUSES = {"delivered", "completed", "canceled", "cancelled"}
 # a driver can still be (re)assigned until the delivery is on the road
 REASSIGNABLE_DELIVERY_STATUSES = {DELIVERY_STATUS_PENDING, DELIVERY_STATUS_ASSIGNED}
 
+DELIVERY_STATUS_DELIVERED = "delivered"
+DELIVERY_STATUS_CANCELLED = "cancelled"
+CANCELLED_DELIVERY_STATUSES = {"canceled", "cancelled"}
+DELIVERED_DELIVERY_STATUSES = {"delivered", "completed"}
+
 def _normalize_status(status) -> str:
     return " ".join(str(status or "").replace("_", " ").replace("-", " ").lower().split())
 
+
 def _now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+def _status_category(status: str | None) -> str:
+    normalized = _normalize_status(status)
+    if normalized in DELIVERED_DELIVERY_STATUSES:
+        return DELIVERY_STATUS_DELIVERED
+    if normalized in CANCELLED_DELIVERY_STATUSES:
+        return DELIVERY_STATUS_CANCELLED
+    return "active"
+
 
 class DeliveryNotFoundError(Exception):
     pass
@@ -335,3 +350,26 @@ class deliveryService:
         if delivery.cId != customer_id:
             raise DeliveryForbiddenError("Not authorized to view this delivery")
         return self._customer_view(delivery)
+
+        
+
+    def get_delivery_status(self, delivery_id: int, customer_id: int) -> dict:
+        record = self.repo.get_delivery_by_id(delivery_id)
+        if record is None:
+            raise DeliveryNotFoundError(f"Delivery {delivery_id} not found")
+
+        delivery = delivery_model(**record)
+        if str(delivery.cId) != str(customer_id):
+            raise DeliveryForbiddenError("Not authorized to view this delivery")
+
+        return {
+            "deliveryId": delivery.deliveryId,
+            "orderId": delivery.orderId,
+            "status": delivery.status,
+            "category": _status_category(delivery.status),
+            "driverName": delivery.driverName,
+            "createdAt": delivery.createdAt,
+            "updatedAt": delivery.updatedAt,
+            "completedAt": delivery.completedAt,
+        }
+

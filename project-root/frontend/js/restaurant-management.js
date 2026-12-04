@@ -16,10 +16,6 @@ const formStatus = document.getElementById("form-status");
 const createRestaurantOption = operationSelect.querySelector(
     'option[value="create"]'
 );
-const updateRestaurantOption = operationSelect.querySelector(
-    'option[value="update"]'
-);
-const manageIdLabel = document.getElementById("manage-id-label");
 
 let selectedRestaurant = null;
 
@@ -129,18 +125,14 @@ export async function loadManageRestaurants() {
 async function saveRestaurant(event) {
     event.preventDefault();
 
-    if (!currentUser || !["restaurant", "admin"].includes(currentUser.role)) {
+    if (!currentUser || currentUser.role !== "restaurant") {
         return;
     }
 
     const operation = operationSelect.value;
     const restaurantId = manageIdSelect.value;
 
-    if (
-        (currentUser.role === "restaurant" &&
-            (operation !== "update" || !canManageRestaurant(restaurantId))) ||
-        (currentUser.role === "admin" && operation !== "create")
-    ) {
+    if (operation !== "update" || !canManageRestaurant(restaurantId)) {
         formStatus.textContent = "This account cannot perform that action.";
         return;
     }
@@ -218,13 +210,6 @@ export function initRestaurantManagement() {
         manageIdSelect.disabled = false;
         manageIdSelect.required = true;
         saveButton.textContent = "Update Restaurant";
-    } else if (currentUser && currentUser.role === "admin") {
-        updateRestaurantOption.hidden = true;
-        updateRestaurantOption.disabled = true;
-        operationSelect.value = "create";
-        operationSelect.disabled = true;
-        manageIdLabel.hidden = true;
-        manageIdSelect.hidden = true;
     }
 
     operationSelect.addEventListener("change", () => {
