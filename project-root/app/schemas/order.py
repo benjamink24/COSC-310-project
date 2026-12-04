@@ -10,7 +10,16 @@ class order_model(BaseModel):
     items: list[cart_line_model] = Field(min_length=1)
     total: float = Field(ge=0, allow_inf_nan=False)
     paymentMethod: str
-    status: Literal["placed","in progress","out for delivery", "completed","canceled"]
+    status: Literal[
+        "placed",
+        "in progress",
+        "preparing",
+        "ready for pickup",
+        "ready for delivery",
+        "out for delivery",
+        "completed",
+        "canceled",
+    ]
     active: bool = True
     timestamp: str
 

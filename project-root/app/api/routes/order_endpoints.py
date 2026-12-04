@@ -32,7 +32,7 @@ def update_order(request: update_order_model, session: dict = Depends(require_re
         return order.update_order(request.model_dump(), session)
 
 @router.put("/{order_id}/ready-for-pickup",
-            response_model=update_order_model,
+            response_model=order_model,
             summary="Marks an order as ready for the customer to pick up",
             description="Restaurant only. The order must belong to the restaurant and currently be 'preparing'",
             responses={
@@ -43,7 +43,7 @@ def ready_for_pickup(order_id: int, session: dict = Depends(require_restaurant_o
     return order.mark_ready_for_pickup(order_id, session)
 
 @router.put("/{order_id}/ready-for-delivery",
-            response_model=update_order_model,
+            response_model=order_model,
             summary="Marks an order as ready for a driver",
             description="Restaurant only. The order must belong to the restaurant and currently be 'preparing'. A delivery can be created for it afterwards",
             responses={
