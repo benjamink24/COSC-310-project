@@ -47,3 +47,16 @@ def active_restaurant_orders(session: dict = Depends(require_restaurant_owner)):
             responses={404: {"model": error_response_model, "description": "Customer not found"}})
 def active_customer_orders(session: dict = Depends(require_customer_authentication)):
     return order.view_orders_customers(session)
+
+
+@router.get(
+    "/{order_id}",
+    response_model=order_model,
+    summary="Get one of the authenticated customer's orders",
+    responses={404: {"model": error_response_model, "description": "Order not found"}},
+)
+def customer_order(
+    order_id: int,
+    session: dict = Depends(require_customer_authentication),
+):
+    return order.view_order_customer(order_id, session)

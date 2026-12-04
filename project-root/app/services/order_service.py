@@ -87,5 +87,25 @@ class orderService:
         active_orders = [o for o in orders if o.get("active") is True]
         return active_orders
 
+    def view_order_customer(self, order_id: int, session: dict):
+        cId = session["cId"]
+        if not self.customer_repo.get_customers_by_id(cId):
+            raise HTTPException(status_code=404, detail="customer not found")
+
+        order = self.order_repo.get_order_by_id(order_id)
+        if order is not None:
+            if str(order.get("cId")) != str(cId):
+                raise HTTPException(status_code=404, detail="Order not found")
+            return order
+
+        history = self.customer_repo.get_orders_by_cId(cId) or []
+        for historical_order in history:
+            if (
+                str(historical_order.get("orderId")) == str(order_id)
+                and str(historical_order.get("cId")) == str(cId)
+            ):
+                return historical_order
+        raise HTTPException(status_code=404, detail="Order not found")
+
     def add_to_history(self, order: dict):
         return self.customer_repo.add_order(order)

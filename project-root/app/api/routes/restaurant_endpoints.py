@@ -30,15 +30,6 @@ def list_restaurants():
     restaurant_list = restaurant.get_restaurants()
     return restaurant_list
 
-@router.get("/",
-            response_model = list[restaurant_name_cuisine_model],
-            summary="displays a restaurants report",
-            description="Returns the revenue, number of orders by status and the menu item with the highest sales",
-            responses={404: {"model": error_response_model, "description": "Restaurant not found"}})
-def display_report(session: dict = Depends(require_restaurant_owner)):
-    return #dummy endpoint
-
-
 # 2. CREATE a restaurant (Working)
 @router.post("/", 
              response_model=restaurant_model,

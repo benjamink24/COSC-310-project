@@ -9,10 +9,13 @@ from app.schemas.restaurant_owner import (
     restaurant_owner_registration_model,
     restaurant_owner_registration_response_model,
 )
+from app.schemas.report import report_response_model
+from app.services.report_service import reportService
 from app.services.restaurant_owner_service import owner_service
 
 router = APIRouter(prefix="/restaurant-owners", tags=["restaurant owners"])
 owner = owner_service
+reports = reportService(res_repo=owner.restaurant_repo)
 
 
 @router.post(
@@ -49,6 +52,20 @@ def get_restaurant_owner_profile(
     if profile is None:
         raise HTTPException(status_code=404, detail="Owner or restaurant not found")
     return profile
+
+
+@router.get(
+    "/reports",
+    response_model=report_response_model,
+    summary="Get the authenticated owner's restaurant report",
+)
+def get_restaurant_owner_report(
+    session: dict = Depends(require_restaurant_owner),
+):
+    report = reports.get_report(session["restaurantId"])
+    if report is None:
+        raise HTTPException(status_code=404, detail="Restaurant report not found")
+    return report
 
 
 @router.post("/logout", status_code=204, summary="End the owner session")

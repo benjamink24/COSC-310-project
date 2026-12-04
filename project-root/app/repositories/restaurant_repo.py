@@ -170,6 +170,8 @@ class resRepo(AbstractRepository):
         return None
 
     def get_reports(self, restaurantId:int):
-        restaurant=self.get_restaurants_by_id(restaurantId)
-        return restaurant["report"]
+        restaurant = self.get_restaurants_by_id(restaurantId)
+        if restaurant is None:
+            return None
+        return restaurant.get("report")
 
