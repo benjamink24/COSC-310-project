@@ -9,6 +9,7 @@ from fastapi import HTTPException
 from app.repositories.cart_repo import cartRepo
 from app.repositories.customer_repo import customerRepo
 from app.repositories.history_repo import histRepo
+from app.repositories.order_repo import orderRepo
 from app.repositories.restaurant_repo import resRepo
 from app.services.checkout_service import checkoutService
 
@@ -37,15 +38,20 @@ def make_restaurants():
 
 @pytest.fixture
 def repos(tmp_path):
-    files = {name: tmp_path / f"{name}.json" for name in ("cart", "history", "customers", "restaurants")}
+    files = {
+        name: tmp_path / f"{name}.json"
+        for name in ("cart", "history", "customers", "restaurants", "orders")
+    }
     files["cart"].write_text("[]")
     files["history"].write_text("[]")
+    files["orders"].write_text(json.dumps({"orders": []}))
     files["customers"].write_text(json.dumps(CUSTOMER_SEED))
     files["restaurants"].write_text(json.dumps(make_restaurants()))
     return SimpleNamespace(
         files=files,
         cart=cartRepo(files["cart"]),
         history=histRepo(files["history"]),
+        orders=orderRepo(files["orders"]),
         customer=customerRepo(files["customers"]),
         res=resRepo(files["restaurants"]),
     )
@@ -57,6 +63,7 @@ def service(repos):
         history_repo=repos.history,
         customer_repo=repos.customer,
         res_repo=repos.res,
+        order_repo=repos.orders,
     )
 
 def put_in_cart(repos, cId=1, restaurantId=1, items=None):
@@ -83,6 +90,7 @@ def test_checkout_returns_the_saved_order(service, repos):
     assert order["restaurantId"] == 1
     assert order["paymentMethod"] == "credit"
     assert order["status"] == "placed"
+    assert order["active"] is True
     assert order["total"] == 106.0
     assert order["items"] == [
         {"Name": "Grilled Salmon", "Price": 32.0, "quantity": 2},
@@ -93,7 +101,10 @@ def test_checkout_returns_the_saved_order(service, repos):
 def test_checkout_saves_the_order_in_history(service, repos):
     put_in_cart(repos)
     order = service.checkout(1, "credit")
-    assert repos.history.get_all() == [order]
+    assert repos.orders.get_all() == [order]
+    assert order["active"] is True
+    assert repos.history.get_all() == []
+    assert repos.customer.get_orders_by_cId(1) == []
 
 def test_checkout_empties_the_cart(service, repos):
     put_in_cart(repos)
@@ -193,7 +204,7 @@ def test_cart_is_kept_if_saving_the_order_fails(service, repos):
     def broken_add_order(order):
         raise RuntimeError("disk full")
 
-    repos.history.add_order = broken_add_order
+    repos.orders.add_order = broken_add_order
 
     with pytest.raises(RuntimeError):
         service.checkout(1, "credit")
@@ -226,8 +237,10 @@ def test_history_returns_only_that_customers_orders_oldest_first(service, repos)
     put_in_cart(repos, cId=1, items=[{"Name": "Beef Tenderloin", "Price": 42.0, "quantity": 1}])
     third = service.checkout(1, "credit")
 
-    assert service.get_order_history(1) == [first, third]
-    assert [o["cId"] for o in service.get_order_history(3)] == [3]
+    assert repos.orders.get_orders_by_cid(1) == [first, third]
+    assert [o["cId"] for o in repos.orders.get_orders_by_cid(3)] == [3]
+    assert service.get_order_history(1) == []
+    assert service.get_order_history(3) == []
 
 def test_history_for_unknown_customer_raises_404(service):
     with pytest.raises(HTTPException) as error:
