@@ -1,7 +1,7 @@
 import json
+import os
 from pathlib import Path
 from .repository import AbstractRepository
-
 
 
 def running_tests() -> bool:
@@ -29,7 +29,6 @@ class resRepo(AbstractRepository):
 
         self.file_path: Path = Path(file_path)
 
-
     def get_all(self) -> list:
         if not self.file_path.exists():
             return []
@@ -38,7 +37,6 @@ class resRepo(AbstractRepository):
             if isinstance(data, list):
                 return data
             return data.get("restaurants", [])
-
 
     def get_by_field(self, field: str, value: str) -> list:
         restaurants = self.get_all()
@@ -51,7 +49,6 @@ class resRepo(AbstractRepository):
                 if str(r.get(field, "")).strip().lower() == str(value).strip().lower():
                     filtered.append(r)
         return filtered
-
 
     def add(self, item_dict: dict) -> dict:
         return self.add_restaurants(item_dict)
@@ -93,11 +90,12 @@ class resRepo(AbstractRepository):
         self.save_all(restaurants)
         return res_dict
 
-
     def update_res(self, restaurant_id, update_data: dict) -> dict:
         restaurants = self.get_all_restaurants()
         for r in restaurants:
-            if "id" in r and str(r.get("id")) == str(restaurant_id): #why cast as string if both are ints?
+            if "id" in r and str(r.get("id")) == str(
+                restaurant_id
+            ):  # why cast as string if both are ints?
                 r.update(update_data)
                 self.save_all(restaurants)
                 return r
@@ -121,7 +119,7 @@ class resRepo(AbstractRepository):
             if "id" in r and str(r.get("id")) == str(restaurant_id):
                 if "menu" not in r or r["menu"] is None:
                     r["menu"] = []
-                menu_item_dict["sales"]=0
+                menu_item_dict["sales"] = 0
                 r["menu"].append(menu_item_dict)
                 self.save_all(restaurants)
                 return r
@@ -143,7 +141,7 @@ class resRepo(AbstractRepository):
                         self.save_all(restaurants)
                         return r
         return None
-    
+
     def update_report(self, restaurant_id: int, update_data: dict):
         restaurants = self.get_all_restaurants()
         for r in restaurants:
@@ -154,25 +152,24 @@ class resRepo(AbstractRepository):
                 self.save_all(restaurants)
                 return r["report"]
         return None
-    
+
     def get_menu_item_by_highest_sales(self, restaurant_id: int):
         restaurants = self.get_all_restaurants()
         for r in restaurants:
             if "id" in r and str(r.get("id")) == str(restaurant_id):
                 highest = 0
                 menu = r.get("menu") or []
-                highest_menu_item = None 
+                highest_menu_item = None
                 for item in menu:
                     sales = item.get("sales", 0)
                     if sales > highest:
                         highest = sales
-                        highest_menu_item = item             
+                        highest_menu_item = item
                 return highest_menu_item
         return None
 
-    def get_reports(self, restaurantId:int):
+    def get_reports(self, restaurantId: int):
         restaurant = self.get_restaurants_by_id(restaurantId)
         if restaurant is None:
             return None
         return restaurant.get("report")
-
