@@ -9,7 +9,8 @@ customer: customerService = customer_service
 #logs in to cusotmmer accoint
 @router.post("/login",
              response_model=customer_login_response_model,
-             summary="Authenticates a customer account")
+             summary="Authenticate a customer",
+             description="Checks the customer's username and password and returns a bearer token.")
 def login_customer(credentials: customer_login_model):
     session = customer.authenticate_customer( credentials.username, credentials.password)
     if session is None:
@@ -20,16 +21,17 @@ def login_customer(credentials: customer_login_model):
 # add customer
 @router.post("/sign-up", 
              response_model=customer_model,
-             summary="create a new customer",
-             description="Creates a new customer in the json file from the provided data which is vetted by the pydantic model", status_code=201)
+             summary="Create a customer account",
+             description="Creates a customer account using the submitted profile and sign-in details.",
+             status_code=201)
 def create_customer(customer_data: add_customer_model):
     return customer.create_customer(customer_data.model_dump())
 
 
 @router.get("/me",
             response_model = customer_model,
-            summary="provides all of a costomers personal info", # idea for res owners 
-            description="Returns the all fileds found in customer_modle for a specific Customer",
+            summary="Get the signed-in customer's profile",
+            description="Returns the profile belonging to the customer identified by the bearer token.",
             responses={404: {"model": error_response_model, "description": "customer not found"}})
 def get_customer(session: dict = Depends(require_customer_authentication),):
     cId = session["cId"]
@@ -40,8 +42,9 @@ def get_customer(session: dict = Depends(require_customer_authentication),):
 
 @router.put("/me", 
             response_model=customer_model,
-            summary="updates a customer",
-            description="Updates a customer in the json file from the provided data which is vetted by the pydantic model",status_code=201)
+            summary="Update the signed-in customer's profile",
+            description="Updates the profile belonging to the customer identified by the bearer token.",
+            status_code=201)
 def update_customer(update_data: update_customer_model, session: dict = Depends(require_customer_authentication)):
     cId = session["cId"]
     updated = customer.update_customer(cId, update_data.model_dump())
@@ -51,7 +54,12 @@ def update_customer(update_data: update_customer_model, session: dict = Depends(
 
 
 
-@router.post("/logout", status_code=204, summary="End the customer session")
+@router.post(
+    "/logout",
+    status_code=204,
+    summary="End the customer session",
+    description="Revokes the bearer token used for this request.",
+)
 def logout_customer(
     authorization: str = Header(...),
     session: dict = Depends(require_customer_authentication),
@@ -65,6 +73,7 @@ def logout_customer(
     "/deactivate",
     status_code=204,
     summary="Deactivate the authenticated customer",
+    description="Deactivates the customer account associated with the bearer token.",
 )
 def deactivate_customer(
     session: dict = Depends(require_customer_authentication),

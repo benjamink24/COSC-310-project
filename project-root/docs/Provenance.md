@@ -46,7 +46,7 @@ Entry 14
 - Artifact: Fixing frontend
 - Label: AI-ASSISTED
 - Purpose: Used AI to add classes and ids to html files to add CSS integration.
-Enrty 15
+  Enrty 15
 - Student(s): Ben Kelly
 - Artifact: bloom filter for username validation
 - Label: AI-GENERATED
@@ -105,8 +105,8 @@ Purpose: Assisted help with our M2 sprint md
 Validation: Will be peer reviewed for any mistakes
 PR: 162
 
-
 Enrty 21
+
 - Student(s): Ben Kelly
 - Artifact: all files contained in frontend foulder ex: project-root\frontend
 - Label: AI-GENERATED
@@ -117,13 +117,14 @@ Enrty 21
 - PR:
 
 Enrty 22
+
 - Student(s): Ben Kelly
 - Artifact: project-root\app\services\customer_service.py
 - Label: AI-revised
 - AI tool: claude
 - Purpose: to find bugs in instantiation of customer authentication
 - Influence: led to light refactoring most notibly the instantiation of customer service is now sigleton rather.
-- Validation: tests past and group mates inspected upon pull request 
+- Validation: tests past and group mates inspected upon pull request
 - PR: 171
 
 entry 16 and 19 tests from those artifact were adapted for use in other artifacts by ben kelly code was refactored to work by hand but the original testing code was ai generated as stated in the above. purpose was to co-op tests for simmilar classes and refactor for those test to work on diffrent cirtira. validation team mate reveiw upon pr 171, 182: artifact test_customer_auth
@@ -147,6 +148,7 @@ Validation: Will be peer reviewed for any mistakes
 PR: 143
 
 Entry 25
+
 - Student: Maksym
 - Artifact: project-root\tests\test_bloom.py, project-root\tests\test_cart_service.py, project-root\tests\test_checkout_service.py
 - Label: AI-GENERATED
@@ -164,3 +166,129 @@ AI Tool: Gemini
 Purpose: AI generated tasks for the github tasks
 Validation: Will be peer reviewed for any mistakes
 PR: none
+
+Entry 27
+Student: Kai Maleniza
+Artifact: m3-sprint md
+Label: AI-ASSISTED
+AI Tool: Gemini
+Purpose: Assisted help with our M2 sprint md
+Validation: Will be peer reviewed for any mistakes
+PR: 187
+
+entry 28
+Student: ben kelly
+Artifact: github tasks
+Label: AI-GENERATED
+AI Tool: chat gpt
+Purpose: to flush out pre defined user stories and provide more information. this was also used to format into markdown
+Validation: group mates have agreed to reveiw m3 requirments and vet there individual user stories.
+PR: none
+
+Entry 29
+Student: ben kelly
+Artifact: order services/repo
+Label: AI-revised
+AI Tool: cursor agent
+Purpose: to vet for any bugs or systax errors in code before creating front end code. any errors poiunted out or lack of functionallity were corrected
+by hand.
+Validation: code was rewritten to fix syntax and logic errors will be reveiwed externally upon pr
+PR:
+
+Entry 30
+Student: ben kelly
+Artifact: frontend, order.js, main.js
+Label: AI-generated
+AI Tool: cursor agent
+Purpose: to create the front end for predefined endpoint and service logics.
+Validation: group mates have agreed to reveiw m3 requirments and vet there individual user stories.
+PR: none
+
+Entry 31
+Student: ben kelly
+Artifact: test checkouy flow/ service, test_order_service
+Label: AI-generated
+AI Tool: cursor agent
+Purpose: to create concreate validation for order service logic. and to fix already defined test due to architetural changes relating to history route->repo
+Validation: validation upon pr
+PR: none
+
+Entry 30
+Student: Maksym Pagette
+Artifact: test delivery compleation and test delivery dispatch
+Label: AI-generated
+AI Tool: claude
+Purpose: to create concreate validation delivery logic and ensuring no issues with driver disbatch. It was used to create the dispatch file and add things/ update the completion file
+Validation: validation upon pr
+PR: none
+
+Student: ben kelly
+Artifact: restauants.json
+Label: AI-generated
+AI Tool: cursor agent
+Purpose: to redefine schema of json files effected by the instantiation of reporting for example ensuring all old restaurant had the needed reporiting feilds
+Validation: validation upon pr
+PR: none
+
+Entry 31
+Student: ben kelly
+Artifact: order service, report service, restaurant repo
+Label: AI-refactored
+AI Tool: cursor agent
+Purpose: to determine and fix any logical errors in the instantiated report logic and correct the relevent code.
+Validation: validation upon pr
+PR: none
+
+Entry 32
+Student: Manhar Khurana
+Artifact: Restaurant report endpoints and Pydantic models
+Label: AI-Assisted
+AI Tool: GitHub Copilot
+Purpose: Used AI assistance to implement report models and an authenticated endpoint for restaurant owners to view reports for their restaurant.
+Validation: Targeted report service and restaurant-owner endpoint tests passed.
+PR: Not assigned
+  
+Entry 33
+Student: Kai Maleniza
+Artifact: delivery tests
+Label: AI-revised
+AI Tool: Gemini
+Purpose: helped revised delivery endpoint and delivery service tests to be seeded like cart endpoint and cart service tests
+PR: 205
+
+Entry 34
+Student: Kai Maleniza
+Artifact: m3-sprint md
+Label: AI-ASSISTED
+AI Tool: Gemini
+Purpose: Assisted help with our M3 sprint md
+Validation: Will be peer reviewed for any mistakes
+PR: 202
+
+Entry 35
+Student: Kai Maleniza
+Artifact: driver workflow
+Label: AI-ASSISTED
+AI Tool: Gemini
+Purpose: assisted help with creation of driver workflow
+Validation: Will be peer reviewed for any mistakes
+PR: 209
+
+Entry 36
+Student: Kai Maleniza
+Artifact: driver workflow tests
+Label: AI-revised
+AI Tool: Gemini
+Purpose: revised driver tests to be seeded like customer tests
+Validation: Will be peer reviewed for any mistakes
+PR: 209
+
+Entry 37
+Student: Manhar Khurana
+Artifact: Owner driver assignment code and tests
+Label: AI-Assisted / AI-Generated
+AI Tool: GitHub Copilot
+Purpose: AI assisted with the owner-facing driver assignment code, generated the frontend, and generated integration tests for eligibility, driver availability, and assignment.
+Validation: The full test suite passed (328 tests).
+PR: Not assigned
+
