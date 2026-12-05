@@ -6,10 +6,28 @@
         "emailAddress": "Janedoe@gmail.com",
         "paymentMethod": "credit",
         "phoneNumber": "250 555 4567",
-        "orderHistory": [],
+        "orderHistory": [
+            {
+                "cId": 1,
+                "restaurantId": 8,
+                "items": [
+                    {
+                        "Name": "Alfredo Penne",
+                        "Price": 31.2,
+                        "quantity": 1
+                    }
+                ],
+                "total": 31.2,
+                "paymentMethod": "credit",
+                "status": "completed",
+                "active": false,
+                "timestamp": "2026-12-05T05:19:32.536696",
+                "orderId": 3
+            }
+        ],
         "active": true,
         "username": "JDoe",
-        "password": "pbkdf2_sha256$310000$f23c342f261414457dfa613caa00d6ea$abe70b9305ca785d3a55cb2c9f7f2a4098ea853078bd4a1ad5c6316a14df5a37",
+        "password": "pbkdf2_sha256$310000$0d938775e045e1afa584c84d7550a168$a237fbe43256dbdb920039cf3f8ebd36bcd6c500db0a9f51d256b355602c55c8",
         "cId": 1
     },
     {

@@ -227,21 +227,26 @@
                 "Name": "Alfredo Penne",
                 "Price": 31.2,
                 "Availability": true,
-                "sales": 0
+                "sales": 1
             }
         ],
         "ownerId": 6,
         "id": 8,
         "report": {
-            "revenue": 0,
-            "highest_sales": null,
+            "revenue": 31.2,
+            "highest_sales": {
+                "Name": "Alfredo Penne",
+                "Price": 31.2,
+                "Availability": true,
+                "sales": 1
+            },
             "status": {
-                "placed": 0,
-                "out for delivery": 0,
-                "completed": 0,
-                "canceled": 0,
+                "placed": 1,
                 "preparing": 0,
-                "ready for delivery": 0
+                "ready for delivery": 0,
+                "out for delivery": 0,
+                "completed": 1,
+                "canceled": 0
             }
         }
     }
