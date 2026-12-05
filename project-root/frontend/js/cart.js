@@ -24,6 +24,53 @@ function historyStatus(message) {
     }
 }
 
+function activeOrdersStatus(message) {
+    const status = document.getElementById("active-orders-status");
+    if (status) {
+        status.textContent = message;
+    }
+}
+
+function lookupStatus(message) {
+    const status = document.getElementById("order-lookup-status");
+    if (status) {
+        status.textContent = message;
+    }
+}
+
+function deliveryListStatus(message) {
+    const status = document.getElementById("customer-deliveries-status");
+    if (status) {
+        status.textContent = message;
+    }
+}
+
+function renderOrderCard(order, { cancelButton = false } = {}) {
+    const card = document.createElement("article");
+    card.className = "order-card";
+    const heading = document.createElement("h4");
+    heading.textContent = `Order ${order.orderId}`;
+    const meta = document.createElement("p");
+    meta.textContent =
+        `${order.timestamp ?? ""} · ${order.status ?? ""} · ` +
+        `${order.paymentMethod ?? ""} · $${Number(order.total).toFixed(2)}`;
+    card.append(heading, meta);
+    (order.items ?? []).forEach(item => {
+        const line = document.createElement("p");
+        line.textContent =
+            `${item.quantity} × ${item.Name} ($${Number(item.Price).toFixed(2)})`;
+        card.appendChild(line);
+    });
+    if (cancelButton) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "Cancel order";
+        button.addEventListener("click", () => cancelOrder(order, button));
+        card.appendChild(button);
+    }
+    return card;
+}
+
 function renderCart(cart) {
     const lines = document.getElementById("cart-lines");
     const total = document.getElementById("cart-total");
@@ -138,6 +185,159 @@ async function loadCart() {
     cartStatus("");
 }
 
+async function loadActiveOrders() {
+    const response = await fetch(apiUrl("/order/active/customer/me"), {
+        headers: authHeaders()
+    });
+    if (!response.ok) {
+        throw new Error(await errorMessageFromResponse(response));
+    }
+    const orders = await response.json();
+    const list = document.getElementById("active-orders");
+    list.replaceChildren();
+    if (!Array.isArray(orders) || orders.length === 0) {
+        list.textContent = "You have no active orders.";
+        activeOrdersStatus("");
+        return;
+    }
+    orders.forEach(order => {
+        list.appendChild(renderOrderCard(order, {
+            cancelButton: String(order.status || "").toLowerCase() === "placed"
+        }));
+    });
+    activeOrdersStatus(`Loaded ${orders.length} active order(s).`);
+}
+
+async function cancelOrder(order, button) {
+    const customerId = activeCustomerId ?? linkedCustomerId();
+    button.disabled = true;
+    activeOrdersStatus(`Canceling order ${order.orderId}...`);
+    try {
+        const response = await fetch(apiUrl("/order/cancel"), {
+            method: "PUT",
+            headers: authHeaders({ "Content-Type": "application/json" }),
+            body: JSON.stringify({
+                orderId: order.orderId,
+                cId: customerId,
+                restaurantId: order.restaurantId,
+                status: order.status,
+                active: order.active !== false,
+                timestamp: order.timestamp
+            })
+        });
+        if (!response.ok) {
+            throw new Error(await errorMessageFromResponse(response));
+        }
+        await loadActiveOrders();
+        await loadHistory();
+        activeOrdersStatus(`Order ${order.orderId} was canceled.`);
+    } catch (error) {
+        console.error("Could not cancel order:", error);
+        activeOrdersStatus(`Could not cancel order: ${error.message}`);
+        button.disabled = false;
+    }
+}
+
+async function lookupOrder(event) {
+    event.preventDefault();
+    const orderId = document.getElementById("lookup-order-id").value;
+    const result = document.getElementById("order-lookup-result");
+    lookupStatus("Looking up order...");
+    result.replaceChildren();
+    try {
+        const response = await fetch(
+            apiUrl(`/order/${encodeURIComponent(orderId)}`),
+            { headers: authHeaders() }
+        );
+        if (!response.ok) {
+            throw new Error(await errorMessageFromResponse(response));
+        }
+        result.appendChild(renderOrderCard(await response.json()));
+        lookupStatus("");
+    } catch (error) {
+        console.error("Could not look up order:", error);
+        lookupStatus(error.message);
+    }
+}
+
+function renderCustomerDelivery(delivery) {
+    const card = document.createElement("article");
+    card.className = "order-card";
+    const heading = document.createElement("h4");
+    heading.textContent = `Delivery ${delivery.deliveryId}`;
+    const meta = document.createElement("p");
+    meta.textContent =
+        `Order ${delivery.orderId} · ${delivery.status}` +
+        (delivery.driverName ? ` · ${delivery.driverName}` : "");
+    const details = document.createElement("div");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Details";
+    button.addEventListener("click", async () => {
+        button.disabled = true;
+        deliveryListStatus(`Loading delivery ${delivery.deliveryId}...`);
+        try {
+            const [driverResponse, statusResponse] = await Promise.all([
+                fetch(apiUrl(`/deliveries/${encodeURIComponent(delivery.deliveryId)}/driver`), {
+                    headers: authHeaders()
+                }),
+                fetch(apiUrl(`/deliveries/${encodeURIComponent(delivery.deliveryId)}/status`), {
+                    headers: authHeaders()
+                })
+            ]);
+            if (!driverResponse.ok) {
+                throw new Error(await errorMessageFromResponse(driverResponse));
+            }
+            if (!statusResponse.ok) {
+                throw new Error(await errorMessageFromResponse(statusResponse));
+            }
+            const driver = await driverResponse.json();
+            const status = await statusResponse.json();
+            details.replaceChildren();
+            const assignment = document.createElement("p");
+            assignment.textContent = driver.isAssigned
+                ? `Driver: ${driver.driverName || "Assigned"}`
+                : "No driver assigned.";
+            const category = document.createElement("p");
+            category.textContent = `Status: ${status.status} (${status.category})`;
+            details.append(assignment, category);
+            deliveryListStatus("");
+        } catch (error) {
+            console.error("Could not load delivery details:", error);
+            deliveryListStatus(error.message);
+        } finally {
+            button.disabled = false;
+        }
+    });
+    card.append(heading, meta, button, details);
+    return card;
+}
+
+async function loadCustomerDeliveries() {
+    deliveryListStatus("Loading your deliveries...");
+    const list = document.getElementById("customer-deliveries");
+    try {
+        const response = await fetch(apiUrl("/deliveries/customer/me"), {
+            headers: authHeaders()
+        });
+        if (!response.ok) {
+            throw new Error(await errorMessageFromResponse(response));
+        }
+        const deliveries = await response.json();
+        list.replaceChildren();
+        if (!Array.isArray(deliveries) || deliveries.length === 0) {
+            list.textContent = "You have no deliveries.";
+            deliveryListStatus("");
+            return;
+        }
+        deliveries.forEach(delivery => list.appendChild(renderCustomerDelivery(delivery)));
+        deliveryListStatus(`Loaded ${deliveries.length} delivery(s).`);
+    } catch (error) {
+        console.error("Could not load customer deliveries:", error);
+        deliveryListStatus(error.message);
+    }
+}
+
 async function loadHistory() {
     const response = await fetch(apiUrl("/checkout/history/me"), {
         headers: authHeaders()
@@ -245,6 +445,7 @@ async function placeOrder(event) {
         const order = await response.json();
         checkoutStatus(`Order ${order.orderId} placed.`);
         await loadCart();
+        await loadActiveOrders();
         await loadHistory();
     } catch (error) {
         console.error("Error checking out:", error);
@@ -259,12 +460,26 @@ export async function startCart(customerId) {
     activeCustomerId = customerId;
     document.getElementById("clear-cart-button").addEventListener("click", clearCart);
     document.getElementById("checkout-form").addEventListener("submit", placeOrder);
+    document.getElementById("refresh-active-orders").addEventListener("click", () => {
+        loadActiveOrders().catch(error => {
+            activeOrdersStatus(`Could not load active orders: ${error.message}`);
+        });
+    });
+    document.getElementById("order-lookup-form").addEventListener("submit", lookupOrder);
+    document.getElementById("load-customer-deliveries").addEventListener("click", loadCustomerDeliveries);
 
     try {
         await loadCart();
     } catch (error) {
         console.error("Error loading cart:", error);
         cartStatus(`Could not load your cart: ${error.message}`);
+    }
+
+    try {
+        await loadActiveOrders();
+    } catch (error) {
+        console.error("Error loading active orders:", error);
+        activeOrdersStatus(`Could not load active orders: ${error.message}`);
     }
 
     try {

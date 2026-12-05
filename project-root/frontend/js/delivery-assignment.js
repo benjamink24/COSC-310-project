@@ -183,12 +183,61 @@ export async function loadDeliveryAssignments(message) {
     }
 }
 
+function renderRestaurantDeliveries(deliveries) {
+    const list = document.getElementById("restaurant-deliveries-list");
+    list.replaceChildren();
+    if (!Array.isArray(deliveries) || deliveries.length === 0) {
+        list.textContent = "No deliveries match this view.";
+        return;
+    }
+    deliveries.forEach(delivery => {
+        const card = document.createElement("article");
+        card.className = "order-card";
+        const heading = document.createElement("h3");
+        heading.textContent = `Delivery ${delivery.deliveryId}`;
+        const details = document.createElement("p");
+        details.textContent =
+            `Order ${delivery.orderId} · ${delivery.status}` +
+            (delivery.driverName ? ` · ${delivery.driverName}` : "");
+        card.append(heading, details);
+        list.appendChild(card);
+    });
+}
+
+async function loadRestaurantDeliveries() {
+    const statusMessage = document.getElementById("restaurant-deliveries-status");
+    const button = document.getElementById("load-restaurant-deliveries");
+    const filter = document.getElementById("restaurant-delivery-status-filter").value.trim();
+    const query = filter ? `?status=${encodeURIComponent(filter)}` : "";
+    button.disabled = true;
+    statusMessage.textContent = "Loading deliveries...";
+    try {
+        const response = await fetch(apiUrl(`/deliveries/restaurant/me${query}`), {
+            headers: ownerAuthHeaders()
+        });
+        if (!response.ok) {
+            throw new Error(await errorMessageFromResponse(response));
+        }
+        const deliveries = await response.json();
+        renderRestaurantDeliveries(deliveries);
+        statusMessage.textContent = `Loaded ${deliveries.length} delivery(s).`;
+    } catch (error) {
+        console.error("Could not load restaurant deliveries:", error);
+        statusMessage.textContent = `Could not load deliveries: ${error.message}`;
+    } finally {
+        button.disabled = false;
+    }
+}
+
 export function initDeliveryAssignment() {
     if (!isRestaurantUser()) {
         return;
     }
 
     assignmentSection.hidden = false;
+    document.getElementById("restaurant-deliveries").hidden = false;
     refreshButton.addEventListener("click", () => loadDeliveryAssignments());
+    document.getElementById("load-restaurant-deliveries")
+        .addEventListener("click", loadRestaurantDeliveries);
     loadDeliveryAssignments();
 }

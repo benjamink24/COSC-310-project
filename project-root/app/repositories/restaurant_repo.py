@@ -14,7 +14,8 @@ def empty_report() -> dict:
         "highest_sales": None,
         "status": {
             "placed": 0,
-            "in progress": 0,
+            "preparing": 0,
+            "ready for delivery": 0,
             "out for delivery": 0,
             "completed": 0,
             "canceled": 0,

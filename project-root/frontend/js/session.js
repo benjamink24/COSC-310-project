@@ -15,7 +15,7 @@ export function readCurrentUser() {
         return null;
     }
 
-    if (!session || !["customer", "restaurant"].includes(session.role)) {
+    if (!session || !["customer", "restaurant", "driver"].includes(session.role)) {
         sessionStorage.removeItem(SESSION_KEY);
         return null;
     }
@@ -31,6 +31,10 @@ export function isRestaurantUser() {
 
 export function isCustomerUser() {
     return Boolean(currentUser && currentUser.role === "customer");
+}
+
+export function isDriverUser() {
+    return Boolean(currentUser && currentUser.role === "driver");
 }
 
 export function canManageRestaurantEndpoints() {

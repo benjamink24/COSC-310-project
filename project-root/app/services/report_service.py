@@ -62,7 +62,8 @@ class reportService:
         restaurant_id = order_data["restaurantId"]
         return {
             "placed": self.order_repo.count_by_status_rid("placed", restaurant_id),
-            "in progress": self.order_repo.count_by_status_rid("in progress", restaurant_id),
+            "preparing": self.order_repo.count_by_status_rid("preparing", restaurant_id),
+            "ready for delivery": self.order_repo.count_by_status_rid("ready for delivery", restaurant_id),
             "out for delivery": self.order_repo.count_by_status_rid("out for delivery", restaurant_id),
             "completed": completed,
             "canceled": canceled,

@@ -10,12 +10,6 @@ from app.repositories.order_repo import orderRepo
 from app.repositories.restaurant_repo import resRepo
 from app.services.order_service import orderService
 
-DELIVERY_STATUSES = [
-    "placed",
-    "preparing",
-    "ready for delivery",
-    "out for delivery",
-]
 
 CUSTOMERS = [
     {"cId": 1, "firstName": "Jane", "active": True, "orderHistory": []},
@@ -142,25 +136,43 @@ def test_cancel_rejects_a_different_customer(service, repos):
     assert repos.customer.get_orders_by_cId(1) == []
 
 
-@pytest.mark.parametrize("status", DELIVERY_STATUSES)
-def test_status_update_keeps_the_order_active(service, repos, status):
+def test_placed_order_can_be_marked_preparing(service, repos):
     saved = repos.orders.add_order(placed_order())
 
     updated = service.update_order(
         {
             "orderId": saved["orderId"],
             "restaurantId": 1,
-            "status": status,
+            "status": "preparing",
             "active": True,
             "timestamp": saved["timestamp"],
         },
         {"restaurantId": 1},
     )
 
-    assert updated["status"] == status
+    assert updated["status"] == "preparing"
     assert updated["active"] is True
-    assert repos.orders.get_order_by_id(saved["orderId"])["status"] == status
+    assert repos.orders.get_order_by_id(saved["orderId"])["status"] == "preparing"
     assert repos.customer.get_orders_by_cId(1) == []
+
+
+def test_update_rejects_a_status_other_than_preparing_from_placed(service, repos):
+    saved = repos.orders.add_order(placed_order())
+
+    with pytest.raises(HTTPException) as error:
+        service.update_order(
+            {
+                "orderId": saved["orderId"],
+                "restaurantId": 1,
+                "status": "ready for delivery",
+                "active": True,
+                "timestamp": saved["timestamp"],
+            },
+            {"restaurantId": 1},
+        )
+
+    assert error.value.status_code == 409
+    assert repos.orders.get_order_by_id(saved["orderId"])["status"] == "placed"
 
 
 def test_status_update_rejects_a_different_restaurant(service, repos):
@@ -187,7 +199,7 @@ def test_cancel_order_status_check(service, repos):
             {
                 "orderId": saved["orderId"],
                 "restaurantId": 1,
-                "status": "in progress",
+                "status": "preparing",
                 "active": True,
                 "timestamp": saved["timestamp"],
             },
@@ -198,4 +210,4 @@ def test_cancel_order_status_check(service, repos):
     with pytest.raises(HTTPException) as error:
         service.cancel_order(updated, {"cId": 1})
     assert error.value.status_code == 400
-    assert repos.orders.get_order_by_id(updated["orderId"])["status"] == "in progress"
+    assert repos.orders.get_order_by_id(updated["orderId"])["status"] == "preparing"

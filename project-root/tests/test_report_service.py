@@ -23,7 +23,7 @@ RESTAURANTS = [
             "highest_sales": None,
             "status": {
                 "placed": 0,
-                "in progress": 0,
+                "preparing": 0,
                 "out for delivery": 0,
                 "completed": 1,
                 "canceled": 2,
@@ -42,7 +42,7 @@ RESTAURANTS = [
             "highest_sales": None,
             "status": {
                 "placed": 0,
-                "in progress": 0,
+                "preparing": 0,
                 "out for delivery": 0,
                 "completed": 0,
                 "canceled": 0,
@@ -99,16 +99,17 @@ def test_get_report_returns_the_stored_report(service):
 def test_status_change_counts_saved_orders_and_leaves_sales_alone(service, repos):
     save_orders(repos, [
         order(1, "placed"),
-        order(2, "in progress"),
+        order(2, "preparing"),
         order(3, "out for delivery"),
         order(4, "placed", restaurant_id=2, name="French Toast", price=16.0),
     ])
 
-    report = service.update_report(order(2, "in progress"))
+    report = service.update_report(order(2, "preparing"))
 
     assert report["status"] == {
         "placed": 1,
-        "in progress": 1,
+        "preparing": 1,
+        "ready for delivery": 0,
         "out for delivery": 1,
         "completed": 1,
         "canceled": 2,
@@ -164,13 +165,13 @@ def test_canceled_order_increments_canceled_without_changing_sales(service, repo
 def test_counts_ignore_another_restaurants_orders(service, repos):
     save_orders(repos, [
         order(1, "placed", restaurant_id=2, name="French Toast", price=16.0),
-        order(2, "in progress", restaurant_id=2, name="French Toast", price=16.0),
+        order(2, "preparing", restaurant_id=2, name="French Toast", price=16.0),
     ])
 
-    report = service.update_report(order(2, "in progress", restaurant_id=2, name="French Toast", price=16.0))
+    report = service.update_report(order(2, "preparing", restaurant_id=2, name="French Toast", price=16.0))
 
     assert report["status"]["placed"] == 1
-    assert report["status"]["in progress"] == 1
+    assert report["status"]["preparing"] == 1
     assert service.get_report(1)["status"]["placed"] == 0
 
 

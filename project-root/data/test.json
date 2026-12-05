@@ -12,10 +12,11 @@
             "highest_sales": null,
             "status": {
                 "placed": 0,
-                "in progress": 0,
                 "out for delivery": 0,
                 "completed": 0,
-                "canceled": 0
+                "canceled": 0,
+                "preparing": 0,
+                "ready for delivery": 0
             }
         }
     },
@@ -32,10 +33,11 @@
             "highest_sales": null,
             "status": {
                 "placed": 0,
-                "in progress": 0,
                 "out for delivery": 0,
                 "completed": 0,
-                "canceled": 0
+                "canceled": 0,
+                "preparing": 0,
+                "ready for delivery": 0
             }
         }
     }

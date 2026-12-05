@@ -142,12 +142,16 @@ export function applyAccountChrome() {
     document.getElementById("account-name").textContent = currentUser.username;
     const roleLabels = {
         customer: "Customer account",
-        restaurant: currentUser.restaurantName || "Restaurant account"
+        restaurant: currentUser.restaurantName || "Restaurant account",
+        driver: "Driver account"
     };
     document.getElementById("account-role").textContent = roleLabels[currentUser.role];
     document.getElementById("deactivate-account-button").hidden =
         currentUser.role !== "restaurant";
-    document.getElementById("restaurant-app").hidden = false;
+    document.getElementById("restaurant-app").hidden =
+        currentUser.role === "driver";
+    document.getElementById("driver-app").hidden =
+        currentUser.role !== "driver";
     document.getElementById("customer-app").hidden =
         currentUser.role !== "customer";
     document.getElementById("restaurant-management").hidden =

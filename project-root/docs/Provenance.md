@@ -283,6 +283,31 @@ Purpose: revised driver tests to be seeded like customer tests
 Validation: Will be peer reviewed for any mistakes
 PR: 209
 
+
+
+Entry 38
+Student: ben kelly
+Artifact:  project-root/app/api/routes/delivery_endpoints.py
+        project-root/app/api/routes/order_endpoints.py
+         project-root/app/repositories/restaurant_repo.py
+         project-root/app/schemas/order.py
+        project-root/app/schemas/report.py
+         project-root/app/services/delivery_service.py
+         project-root/app/services/order_service.py
+        project-root/app/services/report_service.py
+           project-root/data/restaurants.json
+           project-root/data/test.json
+           project-root/tests/test_delivery_completion.py
+          project-root/tests/test_delivery_dispatch.py
+           project-root/tests/test_order_service.py
+         project-root/tests/test_report_service.py
+          project-root/tests/test_restaurant_owner_auth.py
+Label: AI-refactored/ai generated
+AI Tool: grok 4.7/ cursor agent
+Purpose: to standardise implementation of order status. several members used diffrent statuses to represent the same flow the agent was also used to remove order pick up as we are a delivery service
+Validation: Will be peer reviewed upon pr and has been vetted by ben kelly befor submitting
+PR: 
+
 Entry 37
 Student: Manhar Khurana
 Artifact: Owner driver assignment code and tests
@@ -291,4 +316,5 @@ AI Tool: GitHub Copilot
 Purpose: AI assisted with the owner-facing driver assignment code, generated the frontend, and generated integration tests for eligibility, driver availability, and assignment.
 Validation: The full test suite passed (328 tests).
 PR: Not assigned
+
 

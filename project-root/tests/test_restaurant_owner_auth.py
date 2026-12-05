@@ -109,7 +109,8 @@ def test_owner_report_requires_authentication_and_returns_report_model(
         "highest_sales": None,
         "status": {
             "placed": 0,
-            "in progress": 0,
+            "preparing": 0,
+            "ready for delivery": 0,
             "out for delivery": 0,
             "completed": 0,
             "canceled": 0,
@@ -129,7 +130,7 @@ def test_owner_report_is_scoped_to_authenticated_restaurant(temporary_account_fi
         "Availability": True,
         "sales": 3,
     }
-    restaurants[0]["report"]["status"]["in progress"] = 2
+    restaurants[0]["report"]["status"]["preparing"] = 2
     restaurants[1]["report"]["revenue"] = 42.0
     restaurants_file.write_text(json.dumps(restaurants), encoding="utf-8")
 
@@ -145,7 +146,7 @@ def test_owner_report_is_scoped_to_authenticated_restaurant(temporary_account_fi
     assert first_report.json()["revenue"] == 17.5
     assert first_report.json()["highest_sales"]["Name"] == "Popular Dish"
     assert first_report.json()["highest_sales"]["sales"] == 3
-    assert first_report.json()["status"]["in progress"] == 2
+    assert first_report.json()["status"]["preparing"] == 2
     assert second_report.json()["revenue"] == 42.0
 
 
