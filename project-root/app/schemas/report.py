@@ -10,7 +10,8 @@ class report_menu_item_model(BaseModel):
 
 class report_order_status_model(BaseModel):
     placed: int = Field(ge=0)
-    in_progress: int = Field(ge=0, alias="in progress")
+    preparing: int = Field(ge=0)
+    ready_for_delivery: int = Field(ge=0, alias="ready for delivery")
     out_for_delivery: int = Field(ge=0, alias="out for delivery")
     completed: int = Field(ge=0)
     canceled: int = Field(ge=0)

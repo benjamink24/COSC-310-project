@@ -1,4 +1,4 @@
-"""Assign a driver, dispatch ('out for delivery'), list deliveries, and order ready-for-pickup.
+"""Assign a driver, dispatch ('out for delivery'), list deliveries, and order ready-for-delivery.
 
 Seeds its own temp data files. Two drivers share the SAME NAME on purpose: drivers
 must be told apart by dId, never by name.
@@ -90,6 +90,29 @@ DELIVERY_SEED = [
     _delivery(7, 37, "assigned", dId=1, name="Jordan Rivera"),   # its order no longer exists
 ]
 
+def _restaurant(restaurant_id):
+    return {
+        "id": restaurant_id,
+        "Name": f"Restaurant {restaurant_id}",
+        "active": True,
+        "menu": [{"Name": "Grilled Salmon", "Price": 32.0, "Availability": True, "sales": 0}],
+        "report": {
+            "revenue": 0,
+            "highest_sales": None,
+            "status": {
+                "placed": 0,
+                "preparing": 0,
+                "ready for delivery": 0,
+                "out for delivery": 0,
+                "completed": 0,
+                "canceled": 0,
+            },
+        },
+    }
+
+
+RESTAURANT_SEED = [_restaurant(1), _restaurant(2)]
+
 _tokens = {}
 
 
@@ -104,13 +127,14 @@ def _login(path, username):
 
 @pytest.fixture(autouse=True)
 def data_files(tmp_path, monkeypatch):
-    names = ("drivers", "owners", "customers", "orders", "deliveries")
+    names = ("drivers", "owners", "customers", "orders", "deliveries", "restaurants")
     files = {n: tmp_path / f"{n}.json" for n in names}
     files["drivers"].write_text(json.dumps(DRIVER_SEED))
     files["owners"].write_text(json.dumps(OWNER_SEED))
     files["customers"].write_text(json.dumps([CUSTOMER_SEED]))
     files["orders"].write_text(json.dumps({"orders": ORDER_SEED}))
     files["deliveries"].write_text(json.dumps(DELIVERY_SEED))
+    files["restaurants"].write_text(json.dumps(RESTAURANT_SEED))
     service = delivery_endpoints.delivery
     for repo, name in [
         (driver_endpoints.driver.repo, "drivers"),                 # driver login
@@ -119,8 +143,10 @@ def data_files(tmp_path, monkeypatch):
         (service.driver_repo, "drivers"),
         (service.customer_repo, "customers"),
         (service.order_repo, "orders"),
+        (service.res_repo, "restaurants"),
         (service.repo, "deliveries"),
         (order_endpoints.order.order_repo, "orders"),
+        (order_endpoints.order.res_repo, "restaurants"),
     ]:
         monkeypatch.setattr(repo, "file_path", files[name])
     return files
@@ -289,7 +315,7 @@ def test_full_flow_create_assign_dispatch_complete(data_files, owner, driver2):
     assert done.json()["status"] == "delivered" and done.json()["completedAt"]
     assert all(o["orderId"] != 41 for o in load(data_files, "orders")["orders"])
     history = load(data_files, "customers")[0]["orderHistory"]
-    assert [(o["orderId"], o["status"]) for o in history] == [(41, "delivered")]
+    assert [(o["orderId"], o["status"]) for o in history] == [(41, "completed")]
 
 
 # ---------- get deliveries ----------
@@ -343,16 +369,7 @@ def test_existing_customer_driver_lookup_is_unchanged(data_files, customer):
     }
 
 
-# ---------- order: ready for pickup / ready for delivery ----------
-def test_owner_marks_order_ready_for_pickup(data_files, owner):
-    response = client.put("/order/50/ready-for-pickup", headers=owner)
-
-    assert response.status_code == 200, response.text
-    assert response.json()["status"] == "ready for pickup"
-    assert stored_order(data_files, 50)["status"] == "ready for pickup"
-    assert stored_order(data_files, 52)["status"] == "placed"
-
-
+# ---------- order: ready for delivery ----------
 def test_ready_for_delivery_lets_the_owner_create_a_delivery(data_files, owner):
     assert client.post("/deliveries/", json={"orderId": 50}, headers=owner).status_code == 409
 
@@ -362,24 +379,22 @@ def test_ready_for_delivery_lets_the_owner_create_a_delivery(data_files, owner):
     assert client.post("/deliveries/", json={"orderId": 50}, headers=owner).status_code == 201
 
 
-@pytest.mark.parametrize("path", ["ready-for-pickup", "ready-for-delivery"])
 @pytest.mark.parametrize("order_id, status", [
     (999, 404),   # unknown order
     (51, 403),    # another restaurant's order
     (52, 409),    # still 'placed', not preparing yet
     (31, 409),    # already ready
 ])
-def test_ready_rejections_change_nothing(data_files, owner, path, order_id, status):
-    response = client.put(f"/order/{order_id}/{path}", headers=owner)
+def test_ready_rejections_change_nothing(data_files, owner, order_id, status):
+    response = client.put(f"/order/{order_id}/ready-for-delivery", headers=owner)
 
     assert response.status_code == status, response.text
     assert load(data_files, "orders")["orders"] == ORDER_SEED
 
 
-@pytest.mark.parametrize("path", ["ready-for-pickup", "ready-for-delivery"])
-def test_ready_requires_an_owner_login(data_files, customer, path):
-    assert client.put(f"/order/50/{path}").status_code == 401
-    assert client.put(f"/order/50/{path}", headers=customer).status_code == 401
+def test_ready_requires_an_owner_login(data_files, customer):
+    assert client.put("/order/50/ready-for-delivery").status_code == 401
+    assert client.put("/order/50/ready-for-delivery", headers=customer).status_code == 401
     assert load(data_files, "orders")["orders"] == ORDER_SEED
 
 

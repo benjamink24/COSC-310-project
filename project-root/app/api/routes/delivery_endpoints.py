@@ -119,7 +119,7 @@ def dispatch_delivery(delivery_id: int, session: dict = Depends(require_driver_a
 @router.post("/{delivery_id}/complete",
              response_model=delivery_model,
              summary="Mark an assigned delivery as completed",
-             description="Sets a dispatched delivery to delivered and marks its order as delivered. Only the assigned driver can complete a delivery, and a delivery can only be completed once",
+             description="Sets a dispatched delivery to delivered and marks its order as completed. Only the assigned driver can complete a delivery, and a delivery can only be completed once",
              responses={401: {"model": error_response_model, "description": "Driver authentication required"},
                         403: {"model": error_response_model, "description": "Delivery is not assigned to this driver"},
                         404: {"model": error_response_model, "description": "Delivery not found"},

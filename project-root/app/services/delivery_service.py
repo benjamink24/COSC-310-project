@@ -5,10 +5,13 @@ from app.repositories.customer_repo import customerRepo
 from app.repositories.delivery_repo import deliveryRepo
 from app.repositories.driver_repo import driverRepo
 from app.repositories.order_repo import orderRepo
+from app.repositories.restaurant_repo import resRepo
 from app.schemas.delivery import delivery_driver_response_model, delivery_model
+from app.services.report_service import reportService
 
 READY_FOR_DELIVERY = "ready for delivery"
 ORDER_STATUS_OUT_FOR_DELIVERY = "out for delivery"
+ORDER_STATUS_COMPLETED = "completed"
 CLOSED_ORDER_STATUSES = {"canceled", "cancelled", "completed", "delivered"}
 
 DELIVERY_STATUS_PENDING = "pending"          # created, no driver yet
@@ -65,11 +68,18 @@ class deliveryService:
         order_repo: orderRepo | None = None,
         customer_repo: customerRepo | None = None,
         driver_repo: driverRepo | None = None,
+        res_repo: resRepo | None = None,
+        report_service: reportService | None = None,
     ) -> None:
         self.repo = repo or deliveryRepo()
         self.order_repo = order_repo or orderRepo()
         self.customer_repo = customer_repo or customerRepo()
         self.driver_repo = driver_repo or driverRepo()
+        self.res_repo = res_repo or resRepo()
+        self.report_service = report_service or reportService(
+            res_repo=self.res_repo,
+            order_repo=self.order_repo,
+        )
         self._create_lock = threading.Lock()
         self._complete_lock = threading.Lock()
         # guards assign + dispatch so a driver cannot be swapped while the delivery is being picked up
@@ -231,12 +241,14 @@ class deliveryService:
                 )
                 if synced is None:
                     raise OrderNotFoundError(f"Order {record['orderId']} not found")
+                self.report_service.update_report(synced)
             except Exception:
-                # keep the two files consistent: undo the delivery change
+                # keep the two files consistent: undo the delivery and order changes
                 self.repo.update_delivery(
                     delivery_id,
                     {key: record.get(key) for key in ("status", "updatedAt")},
                 )
+                self.order_repo.update(record["orderId"], {"status": order.get("status")})
                 raise
         return delivery_model(**updated)
 
@@ -299,11 +311,20 @@ class deliveryService:
         order = self.order_repo.get_order_by_id(record["orderId"])
         if order is None:
             return  # already closed and moved to the customer's history
-        order = {**order, "status": DELIVERY_STATUS_DELIVERED, "active": False}
+        previous = dict(order)
+        order = {**order, "status": ORDER_STATUS_COMPLETED, "active": False}
         # same flow as completing or cancelling an order: history first, then remove
         if self.customer_repo.add_order(order) is None:
             raise OrderNotFoundError(f"Customer {order.get('cId')} not found for order {order['orderId']}")
-        self.order_repo.delete(order)
+        if self.order_repo.delete(order) is None:
+            raise OrderNotFoundError(f"Order {order['orderId']} not found")
+        try:
+            self.report_service.update_report(order)
+        except Exception:
+            orders = self.order_repo.get_all_orders()
+            orders.append(previous)
+            self.order_repo.save_all({"orders": orders})
+            raise
 
     # ---------- get deliveries ----------
     def get_restaurant_deliveries(self, restaurant_id: int, status: str | None = None) -> list[delivery_model]:
