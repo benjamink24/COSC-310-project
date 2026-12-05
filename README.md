@@ -44,34 +44,59 @@ cd project-root
 | Method | Path | Description |
 |---|---|---|
 | GET | `/health` | Checks whether the application is running |
-| POST | `/restaurant-owners/register` | Creates a restaurant owner account and its associated restaurant |
-| POST | `/restaurant-owners/login` | Authenticates an owner and returns a one-hour bearer session |
-| GET | `/restaurant-owners/me` | Returns the authenticated owner and associated restaurant |
+| GET | `/docs` | Interactive API documentation |
+| POST | `/restaurant-owners/register` | Creates a restaurant owner account and its restaurant |
+| POST | `/restaurant-owners/login` | Authenticates an owner and returns a bearer session |
+| GET | `/restaurant-owners/me` | Returns the authenticated owner and restaurant |
+| GET | `/restaurant-owners/reports` | Returns the authenticated owner's restaurant report |
 | POST | `/restaurant-owners/logout` | Revokes the authenticated owner session |
-| POST | `/restaurant-owners/deactivate` | Deactivates the authenticated owner and removes their restaurant from normal use |
-| GET | `/restaurants` | Returns available restaurants |
-| GET | `/docs` | Returns documentation |
-| POST | `/restaurants` | Returns a new created restaurant |
-| PUT | `/restaurants/{rest_name}` | Returns updated restaurant |
-| POST | `/restaurants/{res_name}/menu` | Returns a new created menu item |
-| PUT | `/restaurants/{res_name}/menu{item_name}` | Returns updated menu item |
-| GET | `/restaurants/{restaurant_name}` | Returns restaurant details |
-| GET | `/restaurants/{restaurant_name}/menu` | Returns restaurant menu |
-| GET | `/restaurants/{restaurant_name}/menu/{menu_item}` | Returns one menu item |
-| GET | `/restaurants/filter/{cuisine_type}` | Returns filtered restaurants by cuisine |
+| POST | `/restaurant-owners/deactivate` | Deactivates the authenticated owner and restaurant |
+| GET | `/restaurants` | Lists restaurants |
+| POST | `/restaurants` | Creates a restaurant |
+| PUT | `/restaurants/{rest_id}` | Updates a restaurant |
+| GET | `/restaurants/{restaurant_id}` | Returns one restaurant |
+| GET | `/restaurants/{restaurant_id}/menu` | Returns a restaurant's menu |
+| GET | `/restaurants/{restaurant_id}/menu/{menu_item}` | Returns one menu item |
+| POST | `/restaurants/{res_id}/menu` | Adds a menu item |
+| PUT | `/restaurants/{res_id}/menu/{item_name}` | Updates a menu item |
+| GET | `/restaurants/filter/{cuisine_type}` | Filters restaurants by cuisine |
 | POST | `/customer/sign-up` | Creates a customer account |
 | POST | `/customer/login` | Authenticates a customer and returns a bearer session |
 | GET | `/customer/me` | Returns the authenticated customer's profile |
 | PUT | `/customer/me` | Updates the authenticated customer's profile |
 | POST | `/customer/logout` | Revokes the authenticated customer session |
 | POST | `/customer/deactivate` | Deactivates the authenticated customer account |
-| GET | `/cart/me` | Returns the authenticated customer's cart and total, or 404 when they have no cart |
-| POST | `/cart/me/items` | Adds a menu item to the authenticated customer's cart |
+| GET | `/cart/me` | Returns the authenticated customer's cart, or 404 when they have none |
+| POST | `/cart/me/items` | Adds a menu item to the cart |
 | PUT | `/cart/me/items/{item_name}` | Sets the quantity of a cart item |
 | DELETE | `/cart/me/items/{item_name}` | Removes one item from the cart |
 | DELETE | `/cart/me` | Deletes the authenticated customer's cart |
-| POST | `/checkout/` | Turns the cart into an order and empties the cart |
+| POST | `/checkout/` | Turns the cart into a placed order and empties the cart |
 | GET | `/checkout/history/me` | Lists the authenticated customer's past orders, oldest first |
+| PUT | `/order/cancel` | Cancels the authenticated customer's order while it is still placed |
+| PUT | `/order/update` | Marks a placed order as preparing |
+| PUT | `/order/{order_id}/ready-for-delivery` | Marks a preparing order as ready for a driver |
+| GET | `/order/active/restaurant/me` | Lists active orders for the authenticated owner's restaurant |
+| GET | `/order/active/customer/me` | Lists the authenticated customer's active orders |
+| GET | `/order/{order_id}` | Returns one of the authenticated customer's orders, including history |
+| POST | `/driver/sign-up` | Creates a driver account |
+| POST | `/driver/login` | Authenticates a driver and returns a bearer session |
+| GET | `/driver/me` | Returns the authenticated driver's profile |
+| PUT | `/driver/me` | Updates the authenticated driver's profile |
+| POST | `/driver/logout` | Revokes the authenticated driver session |
+| POST | `/driver/deactivate` | Deactivates the authenticated driver |
+| GET | `/deliveries/restaurant/me/eligible` | Lists the restaurant's orders that still need a driver |
+| GET | `/deliveries/restaurant/me/available-drivers` | Lists active drivers who are not on another delivery |
+| GET | `/deliveries/restaurant/me` | Lists the restaurant's deliveries; optional `?status=` |
+| GET | `/deliveries/driver/me` | Lists the authenticated driver's deliveries; optional `?status=` |
+| GET | `/deliveries/customer/me` | Lists the authenticated customer's deliveries; optional `?status=` |
+| POST | `/deliveries/` | Creates a pending delivery for an order that is ready for delivery |
+| PUT | `/deliveries/{delivery_id}/driver` | Assigns a driver to a delivery |
+| POST | `/deliveries/{delivery_id}/dispatch` | Marks an assigned delivery and its order as out for delivery |
+| POST | `/deliveries/{delivery_id}/complete` | Marks a dispatched delivery delivered and its order completed |
+| GET | `/deliveries/{delivery_id}/driver` | Returns the driver assigned to a customer's delivery |
+| GET | `/deliveries/{delivery_id}/status` | Returns a customer's delivery status |
+| PATCH | `/deliveries/{delivery_id}/status` | Updates a delivery's status |
 
 
 ### /docs Path

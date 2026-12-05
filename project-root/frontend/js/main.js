@@ -1,6 +1,9 @@
 import { apiUrl } from "./api.js";
 import { showCartUnavailable, startCart } from "./cart.js";
 import { initDeliveryAssignment } from "./delivery-assignment.js";
+import { initDriverDeliveries } from "./driver.js";
+import { initRestaurantReport } from "./reports.js";
+import { initRestaurantOrders } from "./restaurant-orders.js";
 import {
     applyAccountChrome,
     deactivateCustomer,
@@ -14,6 +17,7 @@ import {
     clearSession,
     currentUser,
     isCustomerUser,
+    isDriverUser,
     isRestaurantUser,
     linkedCustomerId
 } from "./session.js";
@@ -31,9 +35,12 @@ document.getElementById("logout-button").addEventListener("click", () => {
         return;
     }
 
-    const logoutPath = currentUser.role === "customer"
-        ? "/customer/logout"
-        : "/restaurant-owners/logout";
+    const logoutPaths = {
+        customer: "/customer/logout",
+        driver: "/driver/logout",
+        restaurant: "/restaurant-owners/logout"
+    };
+    const logoutPath = logoutPaths[currentUser.role] || "/restaurant-owners/logout";
     fetch(apiUrl(logoutPath), {
         method: "POST",
         headers: { Authorization: `Bearer ${accessToken}` }
@@ -68,6 +75,11 @@ initMenuManagement();
 
 if (currentUser) {
     const boot = async () => {
+        if (isDriverUser()) {
+            initDriverDeliveries();
+            return;
+        }
+
         if (isCustomerUser()) {
             const customer = await loadCustomerProfile();
             const customerId = linkedCustomerId();
@@ -102,6 +114,8 @@ if (currentUser) {
             await loadMenuRestaurants();
             updateMenuForm();
             initDeliveryAssignment();
+            initRestaurantOrders();
+            initRestaurantReport();
         }
     };
 

@@ -1,1 +1,14 @@
-[]
+[
+    {
+        "dId": 1,
+        "firstName": "Jordan",
+        "lastName": "Rivera",
+        "Address": "10 Example Street, Kelowna, BC",
+        "emailAddress": "jordan.rivera@example.com",
+        "phoneNumber": "250-555-0199",
+        "username": "jordan_rivera",
+        "password": "pbkdf2_sha256$310000$e3dc5cf359653781475e02f1f9ec1fd3$269d2c406fecb66855624134e57e17923921259b288b76d59c16ba82c3cdff52",
+        "deliveryHistory": [],
+        "active": true
+    }
+]
