@@ -201,6 +201,27 @@ document
             }
 
             if (!session) {
+                const driverResponse = await fetch(
+                    `${API_URL}/driver/login`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({ username, password })
+                    }
+                );
+
+                if (driverResponse.ok) {
+                    session = await driverResponse.json();
+                } else if (driverResponse.status !== 401) {
+                    throw new Error(
+                        `Could not check driver account (HTTP ${driverResponse.status}).`
+                    );
+                }
+            }
+
+            if (!session) {
                 status.textContent = "Incorrect username or password.";
                 return;
             }

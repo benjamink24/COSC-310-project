@@ -171,6 +171,24 @@
                     </form>
                 </section>
 
+                <section id="restaurant-report" hidden>
+                    <h2>Restaurant report</h2>
+                    <p id="restaurant-report-status" role="status"></p>
+                    <button id="refresh-restaurant-report" type="button">
+                        Refresh report
+                    </button>
+                    <div id="restaurant-report-body"></div>
+                </section>
+
+                <section id="restaurant-orders" hidden>
+                    <h2>Active orders</h2>
+                    <p id="restaurant-orders-status" role="status"></p>
+                    <button id="refresh-restaurant-orders" type="button">
+                        Refresh orders
+                    </button>
+                    <div id="restaurant-orders-list"></div>
+                </section>
+
                 <section id="delivery-assignment" hidden>
                     <h2>Delivery Assignments</h2>
                     <p id="delivery-assignment-status" role="status"></p>
@@ -183,6 +201,15 @@
                     <div id="eligible-deliveries"></div>
                 </section>
             </div>
+
+            <section id="driver-app" hidden>
+                <h2>Driver deliveries</h2>
+                <p id="driver-delivery-status" role="status"></p>
+                <button id="refresh-driver-deliveries" type="button">
+                    Refresh
+                </button>
+                <div id="driver-deliveries"></div>
+            </section>
         </main>
 
         <script type="module" src="js/main.js"></script>
