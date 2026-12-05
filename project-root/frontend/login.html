@@ -51,6 +51,11 @@
                             Register a restaurant
                         </button>
                     </p>
+                    <p>
+                        <button id="show-driver-registration" type="button">
+                            Create a driver account
+                        </button>
+                    </p>
                 </form>
 
                 <form id="customer-register-form" hidden>
@@ -80,6 +85,31 @@
                     <button type="submit">Create customer account</button>
                     <p>
                         <button id="show-login-from-customer" type="button">Back to sign in</button>
+                    </p>
+                </form>
+
+                <form id="driver-register-form" hidden>
+                    <h2>Driver registration</h2>
+                    <label for="driver-reg-first-name">First name</label>
+                    <input id="driver-reg-first-name" name="firstName" required maxlength="100">
+                    <label for="driver-reg-last-name">Last name</label>
+                    <input id="driver-reg-last-name" name="lastName" required maxlength="100">
+                    <label for="driver-reg-address">Address</label>
+                    <input id="driver-reg-address" name="Address" required maxlength="100">
+                    <label for="driver-reg-email">Email</label>
+                    <input id="driver-reg-email" name="emailAddress" type="email" required maxlength="100">
+                    <label for="driver-reg-phone">Phone number</label>
+                    <input id="driver-reg-phone" name="phoneNumber" required maxlength="100">
+                    <label for="driver-reg-username">Username</label>
+                    <input id="driver-reg-username" name="username" required maxlength="100" autocomplete="username">
+                    <label for="driver-reg-password">Password</label>
+                    <input id="driver-reg-password" name="password" type="password" required maxlength="100" autocomplete="new-password">
+                    <p class="auth-notice">
+                        Password must be longer than 5 characters and include an uppercase letter.
+                    </p>
+                    <button type="submit">Create driver account</button>
+                    <p>
+                        <button id="show-login-from-driver" type="button">Back to sign in</button>
                     </p>
                 </form>
 

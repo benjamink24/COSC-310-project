@@ -75,6 +75,31 @@
                     <p id="checkout-status" role="status"></p>
                 </section>
 
+                <section id="active-orders-panel" aria-labelledby="active-orders-heading">
+                    <h3 id="active-orders-heading">Active orders</h3>
+                    <p id="active-orders-status" role="status"></p>
+                    <button id="refresh-active-orders" type="button">Refresh orders</button>
+                    <div id="active-orders"></div>
+                </section>
+
+                <section id="order-lookup-panel" aria-labelledby="order-lookup-heading">
+                    <h3 id="order-lookup-heading">Look up an order</h3>
+                    <form id="order-lookup-form">
+                        <label for="lookup-order-id">Order id</label>
+                        <input id="lookup-order-id" name="orderId" type="number" min="1" required>
+                        <button type="submit">Look up</button>
+                    </form>
+                    <p id="order-lookup-status" role="status"></p>
+                    <div id="order-lookup-result"></div>
+                </section>
+
+                <section id="customer-deliveries-panel" aria-labelledby="customer-deliveries-heading">
+                    <h3 id="customer-deliveries-heading">My deliveries</h3>
+                    <p id="customer-deliveries-status" role="status"></p>
+                    <button id="load-customer-deliveries" type="button">View my deliveries</button>
+                    <div id="customer-deliveries"></div>
+                </section>
+
                 <section id="order-history-panel" aria-labelledby="history-heading">
                     <h3 id="history-heading">Order history</h3>
                     <p id="history-status" role="status"></p>
@@ -189,6 +214,15 @@
                     <div id="restaurant-orders-list"></div>
                 </section>
 
+                <section id="restaurant-deliveries" hidden>
+                    <h2>Restaurant deliveries</h2>
+                    <p id="restaurant-deliveries-status" role="status"></p>
+                    <label for="restaurant-delivery-status-filter">Status filter</label>
+                    <input id="restaurant-delivery-status-filter" type="text" maxlength="50">
+                    <button id="load-restaurant-deliveries" type="button">View deliveries</button>
+                    <div id="restaurant-deliveries-list"></div>
+                </section>
+
                 <section id="delivery-assignment" hidden>
                     <h2>Delivery Assignments</h2>
                     <p id="delivery-assignment-status" role="status"></p>
@@ -203,6 +237,26 @@
             </div>
 
             <section id="driver-app" hidden>
+                <h2>Driver account</h2>
+                <p id="driver-profile-status" role="status"></p>
+                <form id="driver-profile-form">
+                    <label for="driver-first-name">First name</label>
+                    <input id="driver-first-name" name="firstName" required maxlength="100">
+                    <label for="driver-last-name">Last name</label>
+                    <input id="driver-last-name" name="lastName" required maxlength="100">
+                    <label for="driver-address">Address</label>
+                    <input id="driver-address" name="Address" required maxlength="100">
+                    <label for="driver-email">Email</label>
+                    <input id="driver-email" name="emailAddress" type="email" required maxlength="100">
+                    <label for="driver-phone">Phone number</label>
+                    <input id="driver-phone" name="phoneNumber" required maxlength="100">
+                    <label for="driver-username">Username</label>
+                    <input id="driver-username" name="username" required maxlength="100">
+                    <label for="driver-password">Password</label>
+                    <input id="driver-password" name="password" type="password" required maxlength="100" autocomplete="new-password">
+                    <button type="submit">Update profile</button>
+                </form>
+                <button id="deactivate-driver-button" type="button">Deactivate account</button>
                 <h2>Driver deliveries</h2>
                 <p id="driver-delivery-status" role="status"></p>
                 <button id="refresh-driver-deliveries" type="button">

@@ -4,12 +4,14 @@ import { saveSession } from "./session.js";
 const loginForm = document.getElementById("login-form");
 const registrationForm = document.getElementById("owner-register-form");
 const customerRegistrationForm = document.getElementById("customer-register-form");
+const driverRegistrationForm = document.getElementById("driver-register-form");
 const status = document.getElementById("login-status");
 
 function showForm(form) {
     loginForm.hidden = form !== loginForm;
     registrationForm.hidden = form !== registrationForm;
     customerRegistrationForm.hidden = form !== customerRegistrationForm;
+    driverRegistrationForm.hidden = form !== driverRegistrationForm;
     status.textContent = "";
 }
 
@@ -36,6 +38,60 @@ document
     .addEventListener("click", () => {
         showForm(loginForm);
     });
+
+document
+    .getElementById("show-driver-registration")
+    .addEventListener("click", () => {
+        showForm(driverRegistrationForm);
+    });
+
+document
+    .getElementById("show-login-from-driver")
+    .addEventListener("click", () => {
+        showForm(loginForm);
+    });
+
+driverRegistrationForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = new FormData(driverRegistrationForm);
+    const submitButton = driverRegistrationForm.querySelector("button[type='submit']");
+    const registration = {
+        firstName: form.get("firstName").trim(),
+        lastName: form.get("lastName").trim(),
+        Address: form.get("Address").trim(),
+        emailAddress: form.get("emailAddress").trim(),
+        phoneNumber: form.get("phoneNumber").trim(),
+        username: form.get("username").trim(),
+        password: form.get("password")
+    };
+    submitButton.disabled = true;
+    status.textContent = "Creating driver account...";
+    try {
+        const response = await fetch(`${API_URL}/driver/sign-up`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(registration)
+        });
+        const result = await response.json();
+        if (!response.ok) {
+            const detail = result.detail;
+            throw new Error(
+                Array.isArray(detail)
+                    ? detail.map(issue => issue.msg).join(", ")
+                    : detail || "Could not create driver account."
+            );
+        }
+        document.getElementById("username").value = registration.username;
+        driverRegistrationForm.reset();
+        showForm(loginForm);
+        status.textContent = "Driver account created. Sign in to continue.";
+    } catch (error) {
+        console.error("Driver registration failed:", error);
+        status.textContent = error.message;
+    } finally {
+        submitButton.disabled = false;
+    }
+});
 
 customerRegistrationForm.addEventListener("submit", async (event) => {
     event.preventDefault();
