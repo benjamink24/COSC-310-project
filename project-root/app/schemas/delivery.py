@@ -7,7 +7,21 @@ class create_delivery_model(BaseModel):
 class assign_driver_model(BaseModel):
     """Body of PUT /deliveries/{delivery_id}/driver"""
     dId: int = Field(ge=1)
-    
+
+
+class eligible_delivery_model(BaseModel):
+    orderId: int
+    deliveryId: int | None
+    orderStatus: str
+    deliveryStatus: str | None
+
+
+class available_driver_model(BaseModel):
+    dId: int
+    firstName: str
+    lastName: str
+
+
 class delivery_driver_response_model(BaseModel):
     """Body of GET /deliveries/{delivery_id}/driver"""
     deliveryId: int
