@@ -57,6 +57,7 @@ DRIVER_SEED = [
     _driver(1, "jrivera"),
     _driver(2, "jrivera2"),                                  # same name as driver 1
     _driver(3, "slee", "Sam", "Lee", active=False),          # deactivated
+    _driver(4, "casey", "Casey", "Park"),
 ]
 OWNER_SEED = [{
     "ownerId": 1, "firstName": "Test", "lastName": "Owner", "emailAddress": "o@example.com",
@@ -142,6 +143,11 @@ def driver2(data_files):
 
 
 @pytest.fixture
+def driver4(data_files):
+    return _login("/driver/login", "casey")
+
+
+@pytest.fixture
 def customer(data_files):
     return _login("/customer/login", "Jane")
 
@@ -155,21 +161,98 @@ def stored_order(files, order_id):
 
 
 # ---------- PUT /deliveries/{id}/driver (assign by dId) ----------
-def test_owner_assigns_driver_by_id(data_files, owner):
-    response = client.put("/deliveries/1/driver", json={"dId": 2}, headers=owner)
+def test_owner_lists_eligible_orders_and_available_drivers(data_files, owner):
+    eligible = client.get("/deliveries/restaurant/me/eligible", headers=owner)
+    assert eligible.status_code == 200
+    assert eligible.json() == [
+        {
+            "orderId": 31,
+            "deliveryId": 1,
+            "orderStatus": "ready for delivery",
+            "deliveryStatus": "pending",
+        },
+        {
+            "orderId": 41,
+            "deliveryId": None,
+            "orderStatus": "ready for delivery",
+            "deliveryStatus": None,
+        },
+    ]
+
+    available = client.get(
+        "/deliveries/restaurant/me/available-drivers",
+        headers=owner,
+    )
+    assert available.status_code == 200
+    assert available.json() == [
+        {"dId": 4, "firstName": "Casey", "lastName": "Park"}
+    ]
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/deliveries/restaurant/me/eligible",
+        "/deliveries/restaurant/me/available-drivers",
+    ],
+)
+def test_owner_assignment_lists_require_owner_authentication(
+    data_files, customer, path
+):
+    assert client.get(path).status_code == 401
+    assert client.get(path, headers=customer).status_code == 401
+
+
+def test_owner_assigns_available_driver_and_customer_can_identify_them(
+    data_files, owner, customer
+):
+    response = client.put("/deliveries/1/driver", json={"dId": 4}, headers=owner)
 
     assert response.status_code == 200, response.text
     body = response.json()
-    assert (body["dId"], body["driverName"], body["status"]) == (2, "Jordan Rivera", "assigned")
+    assert (body["dId"], body["driverName"], body["status"]) == (
+        4,
+        "Casey Park",
+        "assigned",
+    )
     assert load(data_files, "deliveries")[0] == body
     assert load(data_files, "deliveries")[1:] == DELIVERY_SEED[1:]
+    assert client.get(
+        "/deliveries/restaurant/me/available-drivers",
+        headers=owner,
+    ).json() == []
+
+    driver_info = client.get("/deliveries/1/driver", headers=customer)
+    assert driver_info.status_code == 200
+    assert driver_info.json()["driverName"] == "Casey Park"
 
 
 def test_owner_can_change_driver_before_pickup(data_files, owner):
-    response = client.put("/deliveries/2/driver", json={"dId": 2}, headers=owner)
+    response = client.put("/deliveries/2/driver", json={"dId": 4}, headers=owner)
 
     assert response.status_code == 200
-    assert response.json()["dId"] == 2
+    assert response.json()["dId"] == 4
+
+
+def test_owner_cannot_assign_a_driver_with_another_active_delivery(data_files, owner):
+    response = client.put("/deliveries/1/driver", json={"dId": 2}, headers=owner)
+
+    assert response.status_code == 409
+    assert "already assigned" in response.json()["detail"]
+    assert load(data_files, "deliveries") == DELIVERY_SEED
+
+
+def test_owner_cannot_assign_a_driver_to_an_ineligible_order(data_files, owner):
+    orders = load(data_files, "orders")["orders"]
+    next(order for order in orders if order["orderId"] == 31).update(
+        {"status": "canceled", "active": False}
+    )
+    data_files["orders"].write_text(json.dumps({"orders": orders}))
+
+    response = client.put("/deliveries/1/driver", json={"dId": 4}, headers=owner)
+
+    assert response.status_code == 409
+    assert load(data_files, "deliveries") == DELIVERY_SEED
 
 
 @pytest.mark.parametrize("delivery_id, dId, status", [
@@ -271,20 +354,20 @@ def test_complete_still_needs_the_assigned_driver_id(data_files, driver1, driver
 
 
 # ---------- whole flow ----------
-def test_full_flow_create_assign_dispatch_complete(data_files, owner, driver2):
+def test_full_flow_create_assign_dispatch_complete(data_files, owner, driver4):
     created = client.post("/deliveries/", json={"orderId": 41}, headers=owner)
     assert created.status_code == 201, created.text
     delivery_id = created.json()["deliveryId"]
     assert created.json()["dId"] is None and created.json()["status"] == "pending"
 
-    assigned = client.put(f"/deliveries/{delivery_id}/driver", json={"dId": 2}, headers=owner)
+    assigned = client.put(f"/deliveries/{delivery_id}/driver", json={"dId": 4}, headers=owner)
     assert assigned.json()["status"] == "assigned"
 
-    dispatched = client.post(f"/deliveries/{delivery_id}/dispatch", headers=driver2)
+    dispatched = client.post(f"/deliveries/{delivery_id}/dispatch", headers=driver4)
     assert dispatched.json()["status"] == "out for delivery"
     assert stored_order(data_files, 41)["status"] == "out for delivery"
 
-    done = client.post(f"/deliveries/{delivery_id}/complete", headers=driver2)
+    done = client.post(f"/deliveries/{delivery_id}/complete", headers=driver4)
     assert done.status_code == 200, done.text
     assert done.json()["status"] == "delivered" and done.json()["completedAt"]
     assert all(o["orderId"] != 41 for o in load(data_files, "orders")["orders"])

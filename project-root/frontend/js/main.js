@@ -1,5 +1,6 @@
 import { apiUrl } from "./api.js";
 import { showCartUnavailable, startCart } from "./cart.js";
+import { initDeliveryAssignment } from "./delivery-assignment.js";
 import {
     applyAccountChrome,
     deactivateCustomer,
@@ -100,6 +101,7 @@ if (currentUser) {
             await loadManageRestaurants();
             await loadMenuRestaurants();
             updateMenuForm();
+            initDeliveryAssignment();
         }
     };
 
