@@ -1,4 +1,3 @@
-
 # Food-Delivery Application
 
 ## Team Name: πthon
@@ -13,7 +12,7 @@ Install Docker Desktop with Docker Compose. From the repository root (the folder
 
 ```bash
 docker compose config
-docker compose build backend frontend
+docker compose build --pull backend frontend
 docker compose run --rm tests
 ```
 
@@ -35,10 +34,28 @@ docker compose down
 
 The backend JSON data is mounted from `project-root/data/` and persists when containers stop or are rebuilt. Avoid `docker compose down -v` unless you intend to remove Docker-managed volumes.
 
+### Export Docker images for submission
+
+Run these commands from the repository root (the outer folder containing
+`docker-compose.yml`), not from the inner `project-root` folder. This creates
+the two image archives and the teacher run guide in `docker-submission/`:
+
+```powershell
+docker compose build --pull backend frontend
+New-Item -ItemType Directory -Force .\docker-submission
+docker save --output .\docker-submission\cosc310-backend.tar cosc310-backend:local
+docker save --output .\docker-submission\cosc310-frontend.tar cosc310-frontend:local
+```
+
+Submit both `.tar` files, [`docker-submission/docker-compose.yml`](./docker-submission/docker-compose.yml),
+and [`docker-submission/README.md`](./docker-submission/README.md).
+The backend archive includes a snapshot of `project-root/data/` from build time.
+
 ### Setup Instructions
 
 Clone the repository:
-```bash
+
+````bash
 git clone <https://github.com/benjamink24/COSC-310-project>
 
 cd project-root
@@ -159,5 +176,6 @@ project-root/
 ├── scrum/
 │   └── team-agreement.md
 ├── .gitignore
-├── requirements.txt 
+├── requirements.txt
 └── README.md
+````
