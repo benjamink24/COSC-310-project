@@ -12,9 +12,7 @@ class order_model(BaseModel):
     paymentMethod: str
     status: Literal[
         "placed",
-        "in progress",
         "preparing",
-        "ready for pickup",
         "ready for delivery",
         "out for delivery",
         "completed",
@@ -34,6 +32,6 @@ class cancel_order_model(BaseModel):
 class update_order_model(BaseModel):
     orderId: int
     restaurantId: int
-    status: Literal["placed","in progress","out for delivery"]
+    status: Literal["preparing"]
     active: bool = True
     timestamp: str

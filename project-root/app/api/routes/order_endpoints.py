@@ -22,25 +22,14 @@ def cancel_order(request: cancel_order_model, session: dict = Depends(require_cu
 
 @router.put("/update",
              response_model=update_order_model,
-             summary="Updates an existing order",
-             description="Changes the status of an order belonging to the authenticated owner's restaurant.",
+             summary="Marks an order as preparing",
+             description="Restaurant only. Changes a placed order belonging to the owner to preparing.",
              responses={
-                        404: {"model": error_response_model, "description": "Customer not found"},
-                        409: {"model": error_response_model, "description": "An item is no longer available"}},
+                        404: {"model": error_response_model, "description": "Order or restaurant not found"},
+                        409: {"model": error_response_model, "description": "Order is not placed"}},
              status_code=201)
 def update_order(request: update_order_model, session: dict = Depends(require_restaurant_owner)):
         return order.update_order(request.model_dump(), session)
-
-@router.put("/{order_id}/ready-for-pickup",
-            response_model=order_model,
-            summary="Marks an order as ready for the customer to pick up",
-            description="Restaurant only. The order must belong to the restaurant and currently be 'preparing'",
-            responses={
-                       403: {"model": error_response_model, "description": "Order belongs to another restaurant"},
-                       404: {"model": error_response_model, "description": "Order not found"},
-                       409: {"model": error_response_model, "description": "Order is not being prepared"}})
-def ready_for_pickup(order_id: int, session: dict = Depends(require_restaurant_owner)):
-    return order.mark_ready_for_pickup(order_id, session)
 
 @router.put("/{order_id}/ready-for-delivery",
             response_model=order_model,

@@ -46,6 +46,24 @@ CUSTOMER_SEED = {
     "active": True, "username": "Jane", "password": CUSTOMER_HASH, "orderHistory": [],
 }
 ORDER_SEED = [_order(8, "ready for delivery"), _order(9, "out for delivery"), _order(10, "out for delivery")]
+RESTAURANT_SEED = [{
+    "id": 1,
+    "Name": "Waterfront Wines",
+    "active": True,
+    "menu": [{"Name": "Grilled Salmon", "Price": 32.0, "Availability": True, "sales": 0}],
+    "report": {
+        "revenue": 0,
+        "highest_sales": None,
+        "status": {
+            "placed": 0,
+            "preparing": 0,
+            "ready for delivery": 0,
+            "out for delivery": 0,
+            "completed": 0,
+            "canceled": 0,
+        },
+    },
+}]
 DELIVERY_SEED = [
     _delivery(1, 9, "out_for_delivery", "Jordan Rivera"),   # dispatched, assigned to jrivera
     _delivery(2, 8, "pending", "Jordan Rivera"),            # assigned but not dispatched yet
@@ -61,11 +79,12 @@ def login(path, username):
 
 @pytest.fixture(autouse=True)
 def data_files(tmp_path, monkeypatch):
-    files = {n: tmp_path / f"{n}.json" for n in ("drivers", "customers", "orders", "deliveries")}
+    files = {n: tmp_path / f"{n}.json" for n in ("drivers", "customers", "orders", "deliveries", "restaurants")}
     files["drivers"].write_text(json.dumps(DRIVER_SEED))
     files["customers"].write_text(json.dumps([CUSTOMER_SEED]))
     files["orders"].write_text(json.dumps({"orders": ORDER_SEED}))
     files["deliveries"].write_text(json.dumps(DELIVERY_SEED))
+    files["restaurants"].write_text(json.dumps(RESTAURANT_SEED))
     service = delivery_endpoints.delivery
     for repo, name in [
         (driver_endpoints.driver.repo, "drivers"),          # driver login
@@ -73,6 +92,7 @@ def data_files(tmp_path, monkeypatch):
         (service.driver_repo, "drivers"),                   # name lookup for assignment check
         (service.customer_repo, "customers"),               # order history
         (service.order_repo, "orders"),
+        (service.res_repo, "restaurants"),
         (service.repo, "deliveries"),
     ]:
         monkeypatch.setattr(repo, "file_path", files[name])
@@ -103,10 +123,10 @@ def test_assigned_driver_completes_dispatched_delivery(data_files, driver_header
     # the delivery is kept, and no other delivery changed
     deliveries = load(data_files, "deliveries")
     assert deliveries[0] == body and deliveries[1:] == DELIVERY_SEED[1:]
-    # the order is marked delivered and moved into the customer's history
+    # the order is marked completed and moved into the customer's history
     assert [o["orderId"] for o in load(data_files, "orders")["orders"]] == [8, 10]
     history = load(data_files, "customers")[0]["orderHistory"]
-    assert [(o["orderId"], o["status"], o["active"]) for o in history] == [(9, "delivered", False)]
+    assert [(o["orderId"], o["status"], o["active"]) for o in history] == [(9, "completed", False)]
 
 def test_completed_delivery_cannot_be_completed_again(data_files, driver_headers):
     assert complete(1, driver_headers).status_code == 200
