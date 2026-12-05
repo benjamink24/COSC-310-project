@@ -31,6 +31,22 @@
             "status": "placed",
             "timestamp": "2026-11-20T22:59:15.688276",
             "orderId": 2
+        },
+        {
+            "cId": 1,
+            "restaurantId": 1,
+            "items": [
+                {
+                    "Name": "Grilled Salmon",
+                    "Price": 32.0,
+                    "quantity": 1
+                }
+            ],
+            "total": 32.0,
+            "paymentMethod": "credit",
+            "status": "placed",
+            "timestamp": "2026-12-01T14:11:19.697310",
+            "orderId": 3
         }
     ]
 }

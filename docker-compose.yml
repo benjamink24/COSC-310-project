@@ -1,0 +1,39 @@
+services:
+  backend:
+    image: cosc310-backend:local
+    build:
+      context: ./project-root
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./project-root/data:/app/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  frontend:
+    image: cosc310-frontend:local
+    build:
+      context: ./project-root/frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5500:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  tests:
+    image: cosc310-backend:local
+    command: ["pytest", "-q"]
+    environment:
+      RUNNING_TESTS: "1"

@@ -1,6 +1,5 @@
 import json
 from pathlib import Path
-import os
 from .repository import AbstractRepository
 
 class cartRepo(AbstractRepository):
@@ -44,28 +43,20 @@ class cartRepo(AbstractRepository):
                 return None
 
     def add_cart(self, cart_dict: dict) -> dict:
-                carts = self.get_all_carts()
-                if "cId" in cart_dict and cart_dict["cId"] not in (None, ""):
-                     cid = cart_dict["cId"]
-                else:
-                     ids = []
-                     for c in carts:
-                          if "cId" in c:
-                            try:
-                                ids.append(int(c["cId"]))
-                            except (TypeError, ValueError):
-                                pass
-                     cid =max(ids) + 1 if ids else 1
+        carts = self.get_all_carts()
+        cid = cart_dict.get("cId")
+        if cid in (None, ""):
+            ids = []
+            for cart in carts:
+                if "cId" in cart:
+                    try:
+                        ids.append(int(cart["cId"]))
+                    except (TypeError, ValueError):
+                        pass
+            cid = max(ids) + 1 if ids else 1
 
-                cart = {**cart_dict, "cId": cid}
-                for i, existing in enumerate(carts):
-                    if str(existing.get("cId")) == str(cid):
-                        cart[i] = cart
-                        break
-                    else:
-                        carts.append(cart)
-                self.save_all(carts)
-                return cart_dict
+        cart = {**cart_dict, "cId": cid}
+        return self.save_cart(cart)
 
     def add(self, item_dict: dict) -> dict:
         return self.add_cart(item_dict)

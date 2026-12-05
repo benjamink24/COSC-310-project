@@ -1,0 +1,9 @@
+.venv
+.git
+.vscode
+.pytest_cache
+__pycache__
+**/__pycache__/
+*.py[cod]
+.env
+data/test_*.json

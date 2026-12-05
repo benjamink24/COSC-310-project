@@ -61,14 +61,14 @@
     },
     {
         "ownerId": 6,
-        "active": true,
         "firstName": "Tony",
         "lastName": "Rigatoni",
-        "Address": "123 Spaghetti Avenue",
         "emailAddress": "tonyrigatoni@gmail.com",
         "phoneNumber": "250-307-5511",
         "username": "PastaGalore",
+        "restaurantId": 8,
+        "Address": "123 Spaghetti Avenue",
         "passwordHash": "pbkdf2_sha256$310000$3e6dfe75d481147b41417ff78e5aaee2$379ba989b3f4759b7e346e34b38ff8f672c641dc91e22815c2246cf99a212fe2",
-        "restaurantId": 8
+        "active": true
     }
 ]
