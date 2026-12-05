@@ -5,9 +5,16 @@ from app.repositories.customer_repo import customerRepo
 from app.repositories.delivery_repo import deliveryRepo
 from app.repositories.driver_repo import driverRepo
 from app.repositories.order_repo import orderRepo
+
 from app.repositories.restaurant_repo import resRepo
-from app.schemas.delivery import delivery_driver_response_model, delivery_model
+from app.schemas.delivery import (
+    available_driver_model,
+    delivery_driver_response_model,
+    delivery_model,
+    eligible_delivery_model,
+)
 from app.services.report_service import reportService
+
 
 READY_FOR_DELIVERY = "ready for delivery"
 ORDER_STATUS_OUT_FOR_DELIVERY = "out for delivery"
@@ -21,8 +28,6 @@ DELIVERY_STATUS_DELIVERED = "delivered"
 FINISHED_DELIVERY_STATUSES = {"delivered", "completed", "canceled", "cancelled"}
 # a driver can still be (re)assigned until the delivery is on the road
 REASSIGNABLE_DELIVERY_STATUSES = {DELIVERY_STATUS_PENDING, DELIVERY_STATUS_ASSIGNED}
-
-DELIVERY_STATUS_DELIVERED = "delivered"
 DELIVERY_STATUS_CANCELLED = "cancelled"
 CANCELLED_DELIVERY_STATUSES = {"canceled", "cancelled"}
 DELIVERED_DELIVERY_STATUSES = {"delivered", "completed"}
@@ -183,9 +188,24 @@ class deliveryService:
                     "a driver can only be assigned before the delivery is out for delivery"
                 )
 
+            order = self.order_repo.get_order_by_id(record["orderId"])
+            if order is None:
+                raise DeliveryNotEligibleError(
+                    f"Order {record['orderId']} is no longer active and cannot be assigned"
+                )
+            if str(order.get("restaurantId")) != str(restaurant_id):
+                raise DeliveryForbiddenError(
+                    "Not authorized to assign a driver to this order"
+                )
+            self._require_eligible_order(order)
+
             driver = self.driver_repo.get_drivers_by_id(driver_id)
             if driver is None or driver.get("active", True) is False:
                 raise DriverNotFoundError(f"Driver {driver_id} not found")
+            if self._driver_has_active_delivery(driver_id, excluding_delivery_id=delivery_id):
+                raise DeliveryNotEligibleError(
+                    f"Driver {driver_id} is already assigned to an active delivery"
+                )
 
             updated = self.repo.update_delivery(
                 delivery_id,
@@ -307,6 +327,24 @@ class deliveryService:
         ]
         return len(matches) == 1 and str(matches[0].get("dId")) == str(driver_id)
 
+    def _driver_has_active_delivery(
+        self, driver_id: int, excluding_delivery_id: int | None = None
+    ) -> bool:
+        for record in self.repo.get_all_deliveries():
+            if (
+                excluding_delivery_id is not None
+                and str(record.get("deliveryId")) == str(excluding_delivery_id)
+            ):
+                continue
+            if (
+                record.get("completedAt") is not None
+                or _normalize_status(record.get("status")) in FINISHED_DELIVERY_STATUSES
+            ):
+                continue
+            if self._is_assigned_to(record, driver_id):
+                return True
+        return False
+
     def _sync_order_as_delivered(self, record: dict) -> None:
         order = self.order_repo.get_order_by_id(record["orderId"])
         if order is None:
@@ -327,6 +365,53 @@ class deliveryService:
             raise
 
     # ---------- get deliveries ----------
+    def get_eligible_deliveries(
+        self, restaurant_id: int
+    ) -> list[eligible_delivery_model]:
+        candidates = []
+        for order in self.order_repo.get_orders_by_rid(restaurant_id):
+            if order.get("active") is False:
+                continue
+            if _normalize_status(order.get("status")) != READY_FOR_DELIVERY:
+                continue
+
+            active_delivery = self._find_active_delivery(order["orderId"])
+            if active_delivery is not None:
+                if (
+                    _normalize_status(active_delivery.get("status"))
+                    != DELIVERY_STATUS_PENDING
+                    or active_delivery.get("dId") is not None
+                    or active_delivery.get("driverName")
+                ):
+                    continue
+                delivery_id = active_delivery["deliveryId"]
+                delivery_status = active_delivery["status"]
+            else:
+                delivery_id = None
+                delivery_status = None
+
+            candidates.append(
+                eligible_delivery_model(
+                    orderId=order["orderId"],
+                    deliveryId=delivery_id,
+                    orderStatus=order["status"],
+                    deliveryStatus=delivery_status,
+                )
+            )
+        return candidates
+
+    def get_available_drivers(self) -> list[available_driver_model]:
+        return [
+            available_driver_model(
+                dId=driver["dId"],
+                firstName=driver.get("firstName", ""),
+                lastName=driver.get("lastName", ""),
+            )
+            for driver in self.driver_repo.get_all_drivers()
+            if driver.get("active", True) is not False
+            and not self._driver_has_active_delivery(driver["dId"])
+        ]
+
     def get_restaurant_deliveries(self, restaurant_id: int, status: str | None = None) -> list[delivery_model]:
         records = self.repo.get_deliveries_by_restaurant_id(restaurant_id)
         return self._to_models(self._filter_by_status(records, status))

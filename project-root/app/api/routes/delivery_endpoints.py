@@ -18,6 +18,26 @@ from app.services.delivery_service import (
 router: APIRouter= APIRouter(prefix="/deliveries", tags=["deliveries"])
 delivery: deliveryService = deliveryService()
 
+@router.get(
+    "/restaurant/me/eligible",
+    response_model=list[eligible_delivery_model],
+    summary="List orders needing delivery assignment",
+    description="Returns this restaurant's active orders ready for delivery that do not yet have an assigned driver.",
+    responses={401: {"model": error_response_model, "description": "Restaurant owner authentication required"}},
+)
+def get_eligible_deliveries(session: dict = Depends(require_restaurant_owner)):
+    return delivery.get_eligible_deliveries(session["restaurantId"])
+
+@router.get(
+    "/restaurant/me/available-drivers",
+    response_model=list[available_driver_model],
+    summary="List available delivery drivers",
+    description="Returns active drivers who are not currently assigned to another active delivery.",
+    responses={401: {"model": error_response_model, "description": "Restaurant owner authentication required"}},
+)
+def get_available_drivers(session: dict = Depends(require_restaurant_owner)):
+    return delivery.get_available_drivers()
+
 @router.get("/restaurant/me",
             response_model=list[delivery_model],
             summary="List the restaurant's deliveries",
@@ -83,7 +103,7 @@ def create_delivery(request: create_delivery_model, session: dict = Depends(requ
 @router.put("/{delivery_id}/driver",
             response_model=delivery_model,
             summary="Assign a driver to a delivery",
-            description="Assigns an active driver, identified by dId, to one of the restaurant's deliveries and sets it to assigned. A driver can be changed until the delivery is out for delivery",
+            description="Assigns an available active driver, identified by dId, to an eligible delivery belonging to this restaurant. A driver can be changed until the delivery is out for delivery.",
             responses={401: {"model": error_response_model, "description": "Restaurant owner authentication required"},
                        403: {"model": error_response_model, "description": "Delivery belongs to another restaurant"},
                        404: {"model": error_response_model, "description": "Delivery or driver not found"},

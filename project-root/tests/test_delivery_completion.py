@@ -123,7 +123,7 @@ def test_assigned_driver_completes_dispatched_delivery(data_files, driver_header
     # the delivery is kept, and no other delivery changed
     deliveries = load(data_files, "deliveries")
     assert deliveries[0] == body and deliveries[1:] == DELIVERY_SEED[1:]
-    # the order is marked delivered and moved into the customer's history
+    # the order is marked completed and moved into the customer's history
     assert [o["orderId"] for o in load(data_files, "orders")["orders"]] == [8, 10]
     history = load(data_files, "customers")[0]["orderHistory"]
     assert [(o["orderId"], o["status"], o["active"]) for o in history] == [(9, "completed", False)]
